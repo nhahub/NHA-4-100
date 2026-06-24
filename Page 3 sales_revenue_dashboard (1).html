@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales & Revenue Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F0F2F5; color: #1A1A2E; min-height: 100vh; }
+
+  .topbar { background: #1A1A2E; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+  .topbar-logo-icon { width: 28px; height: 28px; background: #7C5CBF; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
+  .topbar-nav { display: flex; gap: 4px; }
+  .topbar-nav a { color: rgba(255,255,255,0.55); font-size: 13px; padding: 6px 14px; border-radius: 6px; text-decoration: none; transition: all 0.15s; }
+  .topbar-nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .topbar-nav a.active { background: rgba(124,92,191,0.35); color: #C4AAFF; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,0.6); font-size: 12px; }
+  .badge-date { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; font-size: 12px; color: rgba(255,255,255,0.7); }
+
+  .layout { display: flex; height: calc(100vh - 52px); overflow: hidden; }
+
+  .sidebar { width: 200px; flex-shrink: 0; background: #fff; border-right: 1px solid #E5E8EF; padding: 20px 16px; overflow-y: auto; }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #9AA0AC; text-transform: uppercase; margin-bottom: 10px; padding-left: 4px; }
+  .filter-group { margin-bottom: 8px; }
+  .filter-group label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; font-weight: 500; }
+  .filter-chip-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .filter-chip { font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; color: #555; transition: all 0.12s; border-left: 3px solid transparent; }
+  .filter-chip:hover { background: #F5F3FF; color: #7C5CBF; }
+  .filter-chip.active { background: #F0ECFF; color: #7C5CBF; border-left-color: #7C5CBF; font-weight: 600; }
+
+  .main { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+  .page-header { margin-bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .page-title { font-size: 22px; font-weight: 700; color: #1A1A2E; line-height: 1.2; }
+  .page-subtitle { font-size: 13px; color: #7A8099; margin-top: 3px; }
+  .period-toggle { display: flex; background: #ECEEF4; border-radius: 8px; padding: 3px; gap: 2px; }
+  .period-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: transparent; color: #7A8099; cursor: pointer; font-weight: 500; }
+  .period-btn.active { background: #fff; color: #1A1A2E; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi-card { background: #fff; border-radius: 12px; padding: 16px 18px; border: 1px solid #E8EBF2; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.rev::before { background: #7C5CBF; }
+  .kpi-card.ord::before { background: #2E86DE; }
+  .kpi-card.aov::before { background: #20BF6B; }
+  .kpi-card.grw::before { background: #F7B731; }
+  .kpi-label { font-size: 11px; color: #9AA0AC; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: #1A1A2E; line-height: 1.1; margin-bottom: 6px; }
+  .kpi-delta { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .kpi-delta.up { color: #20BF6B; }
+  .kpi-delta.down { color: #FC5C65; }
+  .kpi-delta.up::before { content: '▲'; font-size: 9px; }
+  .kpi-delta.down::before { content: '▼'; font-size: 9px; }
+  .kpi-spark { height: 36px; margin-top: 8px; }
+
+  .charts-main { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .charts-row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .charts-row3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .chart-card { background: #fff; border-radius: 12px; padding: 18px 20px; border: 1px solid #E8EBF2; }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .chart-title { font-size: 13px; font-weight: 700; color: #1A1A2E; }
+  .chart-sub { font-size: 11px; color: #9AA0AC; margin-top: 2px; }
+  .chart-tag { font-size: 10px; background: #F0ECFF; color: #7C5CBF; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+
+  .top-products-table { width: 100%; border-collapse: collapse; }
+  .top-products-table th { font-size: 10px; color: #9AA0AC; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 8px; text-align: left; border-bottom: 1px solid #F0F2F5; }
+  .top-products-table td { font-size: 12px; padding: 7px 8px; color: #3A3D4D; border-bottom: 1px solid #F7F8FA; }
+  .top-products-table tr:last-child td { border-bottom: none; }
+  .rank-badge { width: 20px; height: 20px; border-radius: 50%; background: #F0ECFF; color: #7C5CBF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .rank-badge.gold { background: #FFF3CD; color: #D4A017; }
+  .rank-badge.silver { background: #E9ECEF; color: #6C757D; }
+  .rank-badge.bronze { background: #FFE8D6; color: #C0622A; }
+  .bar-mini { height: 4px; border-radius: 2px; background: #7C5CBF; display: inline-block; vertical-align: middle; }
+
+  .heat-grid { display: grid; grid-template-columns: 80px repeat(5, 1fr); gap: 3px; }
+  .heat-label-month { font-size: 10px; color: #9AA0AC; display: flex; align-items: center; }
+  .heat-label-cat { font-size: 10px; color: #9AA0AC; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 3px; }
+  .heat-cell { height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; }
+
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #7A8099; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  .acq-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .acq-row { display: flex; align-items: center; gap: 8px; }
+  .acq-name { font-size: 11px; color: #555; width: 90px; flex-shrink: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acq-bar-bg { flex: 1; height: 18px; background: #F0F2F5; border-radius: 4px; overflow: hidden; }
+  .acq-bar-fill { height: 100%; border-radius: 4px; background: #2E86DE; }
+  .acq-val { font-size: 11px; color: #3A3D4D; font-weight: 600; width: 48px; }
+
+  .promo-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .promo-row { display: flex; align-items: center; gap: 8px; }
+  .promo-name { font-size: 11px; color: #555; width: 80px; flex-shrink: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .promo-bar-bg { flex: 1; height: 18px; background: #F0F2F5; border-radius: 4px; overflow: hidden; }
+  .promo-bar-fill { height: 100%; border-radius: 4px; background: #20BF6B; }
+  .promo-val { font-size: 11px; color: #3A3D4D; font-weight: 600; width: 48px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-icon">EC</div>
+    E-Commerce Analytics
+  </div>
+  <nav class="topbar-nav">
+    <a href="#">Overview</a>
+    <a href="#" class="active">Revenue</a>
+    <a href="#">Customers</a>
+    <a href="#">Operations</a>
+    <a href="#">Marketing</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="badge-date">FY 2024 · YTD</span>
+    <span style="background:rgba(255,255,255,0.12);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#C4AAFF;">WM</span>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Category</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All Categories</div>
+        <div class="filter-chip">Hobby &amp; Leisure</div>
+        <div class="filter-chip">Fashion &amp; Apparel</div>
+        <div class="filter-chip">Consumer Electronics</div>
+        <div class="filter-chip">Beauty &amp; Personal Care</div>
+        <div class="filter-chip">Home &amp; Garden</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Period</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">2024 Full Year</div>
+        <div class="filter-chip">Q4 2024</div>
+        <div class="filter-chip">Q3 2024</div>
+        <div class="filter-chip">Q2 2024</div>
+        <div class="filter-chip">Last 30 days</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Region</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All Regions</div>
+        <div class="filter-chip">North America</div>
+        <div class="filter-chip">Europe</div>
+        <div class="filter-chip">Asia-Pacific</div>
+        <div class="filter-chip">MENA</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Channel</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All Channels</div>
+        <div class="filter-chip">Organic Search</div>
+        <div class="filter-chip">Paid Search</div>
+        <div class="filter-chip">Social Media</div>
+        <div class="filter-chip">Email</div>
+        <div class="filter-chip">Referral</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Sales &amp; Revenue Dashboard</div>
+        <div class="page-subtitle">What drives revenue? — Revenue Manager view</div>
+      </div>
+      <div class="period-toggle">
+        <button class="period-btn">QTD</button>
+        <button class="period-btn active">YTD</button>
+        <button class="period-btn">LY</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-row">
+      <div class="kpi-card rev">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">$10.24B</div>
+        <div class="kpi-delta up">+7.7% vs 2023</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,30 20,25 40,22 60,18 80,14 100,10 120,6" fill="none" stroke="#7C5CBF" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,30 20,25 40,22 60,18 80,14 100,10 120,6 120,36" fill="#7C5CBF" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card ord">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value">1.24M</div>
+        <div class="kpi-delta up">+18.4% vs 2023</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,28 20,26 40,20 60,22 80,15 100,12 120,8" fill="none" stroke="#2E86DE" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,28 20,26 40,20 60,22 80,15 100,12 120,8 120,36" fill="#2E86DE" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card aov">
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value">$74</div>
+        <div class="kpi-delta up">+4.2% vs 2023</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,24 20,22 40,20 60,18 80,20 100,16 120,14" fill="none" stroke="#20BF6B" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,24 20,22 40,20 60,18 80,20 100,16 120,14 120,36" fill="#20BF6B" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card grw">
+        <div class="kpi-label">Revenue Growth %</div>
+        <div class="kpi-value">+7.7%</div>
+        <div class="kpi-delta up">Target 6–10% · Met ✓</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,26 20,24 40,20 60,18 80,16 100,14 120,12" fill="none" stroke="#F7B731" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,26 20,24 40,20 60,18 80,16 100,14 120,12 120,36" fill="#F7B731" opacity="0.1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Revenue Trend (full width) + Category bar -->
+    <div class="charts-main">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue Trend</div>
+            <div class="chart-sub">Monthly revenue 2022–2024 with 3-month forecast</div>
+          </div>
+          <span class="chart-tag">Line Chart</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-dot" style="background:#7C5CBF"></div>2024 Actual</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C4AAFF;opacity:0.5"></div>2023 Actual</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7C5CBF;opacity:0.3;border:1px dashed #7C5CBF"></div>Forecast</div>
+        </div>
+        <div style="position:relative;width:100%;height:200px;">
+          <canvas id="revTrendChart" role="img" aria-label="Line chart showing monthly revenue trend from Jan to Dec 2024 peaking in December">Monthly revenue rising from $680M in January to $1.1B in December with forecast extending through March 2025.</canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue by Category</div>
+            <div class="chart-sub">% share · 2024</div>
+          </div>
+          <span class="chart-tag">Horizontal Bar</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px;">
+          <canvas id="catChart" role="img" aria-label="Horizontal bar chart showing revenue by product category, Hobby and Leisure leading at 2.56B">Category breakdown with Hobby & Leisure at top followed by Fashion, Electronics, Home and Beauty.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Channel + Promo + Top Products -->
+    <div class="charts-row2">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue by Acquisition Channel</div>
+            <div class="chart-sub">Net revenue per channel · 2024</div>
+          </div>
+          <span class="chart-tag">Bar Chart</span>
+        </div>
+        <div class="acq-bar-wrap" style="margin-top:4px;">
+          <div class="acq-row"><span class="acq-name">Organic Search</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:82%"></div></div><span class="acq-val">$3.42B</span></div>
+          <div class="acq-row"><span class="acq-name">Paid Search</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:68%"></div></div><span class="acq-val">$2.85B</span></div>
+          <div class="acq-row"><span class="acq-name">Social Media</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:54%"></div></div><span class="acq-val">$2.26B</span></div>
+          <div class="acq-row"><span class="acq-name">Email</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:38%"></div></div><span class="acq-val">$1.59B</span></div>
+          <div class="acq-row"><span class="acq-name">Referral</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:22%"></div></div><span class="acq-val">$0.92B</span></div>
+          <div class="acq-row"><span class="acq-name">Direct</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:16%"></div></div><span class="acq-val">$0.67B</span></div>
+          <div class="acq-row"><span class="acq-name">Display</span><div class="acq-bar-bg"><div class="acq-bar-fill" style="width:11%"></div></div><span class="acq-val">$0.46B</span></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue by Promotion</div>
+            <div class="chart-sub">Net revenue per promotion · 2024</div>
+          </div>
+          <span class="chart-tag">Bar Chart</span>
+        </div>
+        <div class="promo-bar-wrap" style="margin-top:4px;">
+          <div class="promo-row"><span class="promo-name">Year-End</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:90%"></div></div><span class="promo-val">$2.18B</span></div>
+          <div class="promo-row"><span class="promo-name">Ramadan Sale</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:74%"></div></div><span class="promo-val">$1.79B</span></div>
+          <div class="promo-row"><span class="promo-name">Flash Sale</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:58%"></div></div><span class="promo-val">$1.40B</span></div>
+          <div class="promo-row"><span class="promo-name">Back to School</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:46%"></div></div><span class="promo-val">$1.11B</span></div>
+          <div class="promo-row"><span class="promo-name">Summer Deals</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:34%"></div></div><span class="promo-val">$0.82B</span></div>
+          <div class="promo-row"><span class="promo-name">No Discount</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:24%;background:#9AA0AC"></div></div><span class="promo-val">$0.58B</span></div>
+          <div class="promo-row"><span class="promo-name">Seasonal</span><div class="promo-bar-bg"><div class="promo-bar-fill" style="width:16%"></div></div><span class="promo-val">$0.39B</span></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Top 10 Products</div>
+            <div class="chart-sub">By revenue contribution · 2024</div>
+          </div>
+          <span class="chart-tag">Table</span>
+        </div>
+        <table class="top-products-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Cat.</th>
+              <th>Revenue</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="rank-badge gold">1</span></td><td>MP3 Player E51</td><td style="color:#7C5CBF;font-size:10px;font-weight:600;">Audio</td><td>$48.2M</td><td><div class="bar-mini" style="width:52px"></div></td></tr>
+            <tr><td><span class="rank-badge silver">2</span></td><td>Bluetooth Speaker</td><td style="color:#2E86DE;font-size:10px;font-weight:600;">Audio</td><td>$42.7M</td><td><div class="bar-mini" style="width:46px;background:#2E86DE"></div></td></tr>
+            <tr><td><span class="rank-badge bronze">3</span></td><td>Yoga Mat Pro</td><td style="color:#20BF6B;font-size:10px;font-weight:600;">Hobby</td><td>$38.1M</td><td><div class="bar-mini" style="width:41px;background:#20BF6B"></div></td></tr>
+            <tr><td><span class="rank-badge">4</span></td><td>Wireless Headset</td><td style="color:#7C5CBF;font-size:10px;font-weight:600;">Audio</td><td>$35.4M</td><td><div class="bar-mini" style="width:38px"></div></td></tr>
+            <tr><td><span class="rank-badge">5</span></td><td>Slim-Fit Jacket</td><td style="color:#FC5C65;font-size:10px;font-weight:600;">Fashion</td><td>$31.9M</td><td><div class="bar-mini" style="width:34px;background:#FC5C65"></div></td></tr>
+            <tr><td><span class="rank-badge">6</span></td><td>Running Shoes X5</td><td style="color:#FC5C65;font-size:10px;font-weight:600;">Fashion</td><td>$29.3M</td><td><div class="bar-mini" style="width:31px;background:#FC5C65"></div></td></tr>
+            <tr><td><span class="rank-badge">7</span></td><td>LED Desk Lamp</td><td style="color:#F7B731;font-size:10px;font-weight:600;">Home</td><td>$26.8M</td><td><div class="bar-mini" style="width:29px;background:#F7B731"></div></td></tr>
+            <tr><td><span class="rank-badge">8</span></td><td>Serum Pack</td><td style="color:#E91E63;font-size:10px;font-weight:600;">Beauty</td><td>$24.5M</td><td><div class="bar-mini" style="width:26px;background:#E91E63"></div></td></tr>
+            <tr><td><span class="rank-badge">9</span></td><td>Gaming Controller</td><td style="color:#7C5CBF;font-size:10px;font-weight:600;">Electr.</td><td>$22.1M</td><td><div class="bar-mini" style="width:24px"></div></td></tr>
+            <tr><td><span class="rank-badge">10</span></td><td>Resistance Band Set</td><td style="color:#20BF6B;font-size:10px;font-weight:600;">Hobby</td><td>$19.8M</td><td><div class="bar-mini" style="width:21px;background:#20BF6B"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="chart-card" style="margin-bottom:14px;">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Revenue Heatmap — Month × Product Category</div>
+          <div class="chart-sub">Monthly revenue intensity by category · 2024 · darker = higher revenue</div>
+        </div>
+        <span class="chart-tag">Heatmap</span>
+      </div>
+      <div id="heatmap" style="margin-top:8px;"></div>
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:#9AA0AC;padding:8px 0 4px;">
+      E-Commerce Analytics · Sales &amp; Revenue Dashboard · Data Source: DEPI 2026 · Waleed Mouhammed
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+new Chart(document.getElementById('revTrendChart'), {
+  type: 'line',
+  data: {
+    labels: [...months, 'Jan*','Feb*','Mar*'],
+    datasets: [
+      {
+        label: '2024 Actual',
+        data: [680,710,740,760,790,820,850,880,920,970,1040,1100,null,null,null],
+        borderColor: '#7C5CBF', backgroundColor: 'rgba(124,92,191,0.08)',
+        borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#7C5CBF',
+        fill: true, tension: 0.4, spanGaps: false
+      },
+      {
+        label: '2023 Actual',
+        data: [620,640,670,690,720,740,770,800,840,890,940,990,null,null,null],
+        borderColor: '#C4AAFF', borderDash: [4,3],
+        borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.4
+      },
+      {
+        label: 'Forecast',
+        data: [null,null,null,null,null,null,null,null,null,null,null,1100,1155,1200,1240],
+        borderColor: '#7C5CBF', borderDash: [6,4],
+        borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#C4AAFF',
+        fill: false, tension: 0.4
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#9AA0AC', maxRotation: 0 } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => '$' + v + 'M' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('catChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Hobby & Leisure','Fashion & Apparel','Home & Garden','Consumer Elec.','Beauty & Care'],
+    datasets: [{
+      label: 'Revenue ($B)',
+      data: [2.56, 2.25, 1.84, 1.95, 1.64],
+      backgroundColor: ['#7C5CBF','#2E86DE','#F7B731','#20BF6B','#FC5C65'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => '$' + v + 'B' } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#555' } }
+    }
+  }
+});
+
+// Heatmap
+const cats = ['Hobby & Leisure','Fashion','Electronics','Beauty','Home'];
+const heatData = [
+  [68,72,61,55,58],[74,78,65,60,62],[82,85,70,65,68],[88,91,75,70,72],
+  [95,98,80,74,77],[100,103,84,78,81],[108,112,88,82,85],[115,119,92,86,89],
+  [122,126,97,90,93],[130,134,102,95,98],[142,148,110,103,108],[168,172,130,122,127]
+];
+const max = 172, min = 55;
+const colors = ['#EDE9FF','#C4AAFF','#9D80EF','#7C5CBF','#534190','#3A2E6A'];
+function heatColor(v) {
+  const t = (v - min)/(max - min);
+  const i = Math.min(5, Math.floor(t * 6));
+  return colors[i];
+}
+const container = document.getElementById('heatmap');
+const gridEl = document.createElement('div');
+gridEl.style.cssText = 'display:grid;grid-template-columns:64px repeat(5,1fr);gap:3px;';
+const headerRow = ['', ...cats];
+headerRow.forEach((h, ci) => {
+  const el = document.createElement('div');
+  el.style.cssText = 'font-size:10px;color:#9AA0AC;text-align:center;padding:0 2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+  el.textContent = h;
+  gridEl.appendChild(el);
+});
+months.forEach((m, mi) => {
+  const lbl = document.createElement('div');
+  lbl.style.cssText = 'font-size:10px;color:#9AA0AC;display:flex;align-items:center;padding-right:6px;';
+  lbl.textContent = m;
+  gridEl.appendChild(lbl);
+  cats.forEach((c, ci) => {
+    const v = heatData[mi][ci];
+    const cell = document.createElement('div');
+    const bg = heatColor(v);
+    const isDark = v > 110;
+    cell.style.cssText = `height:26px;border-radius:4px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:${isDark ? '#fff' : '#3A2E6A'};`;
+    cell.textContent = '$' + v + 'M';
+    gridEl.appendChild(cell);
+  });
+});
+container.appendChild(gridEl);
+const legendWrap = document.createElement('div');
+legendWrap.style.cssText = 'display:flex;align-items:center;gap:0;margin-top:8px;';
+const lbl1 = document.createElement('span');
+lbl1.style.cssText = 'font-size:10px;color:#9AA0AC;margin-right:6px;';
+lbl1.textContent = 'Low';
+legendWrap.appendChild(lbl1);
+colors.forEach(c => {
+  const s = document.createElement('div');
+  s.style.cssText = `width:28px;height:10px;background:${c};`;
+  legendWrap.appendChild(s);
+});
+const lbl2 = document.createElement('span');
+lbl2.style.cssText = 'font-size:10px;color:#9AA0AC;margin-left:6px;';
+lbl2.textContent = 'High';
+legendWrap.appendChild(lbl2);
+container.appendChild(legendWrap);
+</script>
+</body>
+</html>

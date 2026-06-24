@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Experience Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F0F2F5; color: #1A1D23; min-height: 100vh; }
+
+  .topbar {
+    background: #fff; border-bottom: 1px solid #E4E7ED;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 56px; position: sticky; top: 0; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 32px; height: 32px; background: #0EA5E9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .brand-name { font-size: 14px; font-weight: 600; color: #1A1D23; }
+  .brand-sub { font-size: 11px; color: #6B7280; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #6B7280; background: none; border: none; font-family: inherit; }
+  .nav-tab.active { background: #E0F2FE; color: #0369A1; font-weight: 500; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .badge-date { font-size: 12px; color: #6B7280; background: #F3F4F6; padding: 4px 10px; border-radius: 20px; }
+  .avatar { width: 30px; height: 30px; background: #0EA5E9; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+  .layout { display: flex; height: calc(100vh - 56px); }
+
+  .sidebar {
+    width: 200px; background: #fff; border-right: 1px solid #E4E7ED;
+    padding: 20px 0; flex-shrink: 0; overflow-y: auto;
+  }
+  .filter-group { padding: 6px 16px 12px; }
+  .filter-label { font-size: 10px; color: #9CA3AF; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .filter-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #374151; padding: 4px 0; cursor: pointer; }
+  .filter-toggle input[type=checkbox] { accent-color: #0EA5E9; width: 13px; height: 13px; }
+  .seg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .main { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .page-title { font-size: 20px; font-weight: 600; color: #111827; }
+  .page-sub { font-size: 13px; color: #6B7280; margin-top: 2px; margin-bottom: 18px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi-card { background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid #E4E7ED; }
+  .kpi-label { font-size: 11px; color: #6B7280; font-weight: 500; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.1; }
+  .kpi-sub { font-size: 11px; margin-top: 4px; }
+  .kpi-up { color: #10B981; }
+  .kpi-down { color: #EF4444; }
+  .kpi-neutral { color: #6B7280; }
+
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-panel { background: #fff; border-radius: 10px; border: 1px solid #E4E7ED; padding: 16px; }
+  .panel-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .panel-title { font-size: 13px; font-weight: 600; color: #111827; }
+  .panel-sub { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+  .panel-badge { font-size: 10px; padding: 3px 8px; border-radius: 12px; background: #E0F2FE; color: #0369A1; font-weight: 500; }
+  .nps-badge-pro { background: #D1FAE5; color: #065F46; }
+  .nps-badge-pas { background: #FEF3C7; color: #92400E; }
+  .nps-badge-det { background: #FEE2E2; color: #991B1B; }
+
+  /* Gauge */
+  .gauge-container { display: flex; flex-direction: column; align-items: center; padding: 10px 0 0; }
+  .gauge-svg { width: 200px; height: 110px; }
+  .gauge-val { font-size: 28px; font-weight: 700; color: #111827; text-align: center; margin-top: -8px; }
+  .gauge-label { font-size: 11px; color: #6B7280; text-align: center; margin-top: 4px; }
+  .gauge-ticks { display: flex; justify-content: space-between; width: 180px; font-size: 10px; color: #9CA3AF; margin-top: 2px; }
+
+  /* NPS breakdown bar */
+  .nps-breakdown { display: flex; height: 28px; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+  .nps-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; }
+
+  /* Sentiment pills */
+  .senti-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .senti-pill { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .trigger-pill { background: #E0F2FE; color: #0369A1; }
+  .csat-5 { background: #D1FAE5; color: #065F46; }
+  .csat-4 { background: #A7F3D0; color: #047857; }
+  .csat-3 { background: #FEF3C7; color: #92400E; }
+
+  /* Channel score indicators */
+  .channel-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #F9FAFB; }
+  .channel-name { font-size: 12px; color: #374151; font-weight: 500; }
+  .channel-bar-wrap { flex: 1; margin: 0 12px; background: #F3F4F6; border-radius: 4px; height: 6px; overflow: hidden; }
+  .channel-bar { height: 6px; border-radius: 4px; background: #0EA5E9; }
+  .channel-val { font-size: 12px; font-weight: 600; color: #111827; min-width: 28px; text-align: right; }
+  .channel-diff { font-size: 10px; margin-left: 4px; }
+
+  /* Satisfaction trend */
+  .trend-context { display: flex; gap: 16px; margin-top: 8px; font-size: 11px; color: #6B7280; }
+  .trend-item { display: flex; align-items: center; gap: 4px; }
+  .trend-dot { width: 8px; height: 8px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">EC</div>
+    <div>
+      <div class="brand-name">EComm Analytics</div>
+      <div class="brand-sub">Executive Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab">Overview</button>
+    <button class="nav-tab">Revenue</button>
+    <button class="nav-tab">Customers</button>
+    <button class="nav-tab">Operations</button>
+    <button class="nav-tab active">Experience</button>
+  </div>
+  <div class="nav-right">
+    <span class="badge-date">📅 March 1, 2026</span>
+    <div class="avatar">WM</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="filter-group">
+      <div class="filter-label">Survey Trigger <span style="color:#0EA5E9; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> All Triggers</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Post-Purchase</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Annual</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Quarterly</label>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">NPS Group <span style="color:#0EA5E9; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="seg-dot" style="background:#10B981"></span> Promoters</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="seg-dot" style="background:#F59E0B"></span> Passives</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="seg-dot" style="background:#EF4444"></span> Detractors</label>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">Channel <span style="color:#0EA5E9; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> Organic Search</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Paid Search</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Social Media</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Email</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Direct</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Referral</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Affiliate</label>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">CSAT Score</div>
+      <label class="filter-toggle"><input type="checkbox" checked> 5 – Very Satisfied</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 4 – Satisfied</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 3 – Neutral</label>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="page-title">Customer Experience</div>
+    <div class="page-sub">How satisfied are our customers? · fact_vCustomerSurvey · 17,133 responses · H1 2024 · CMO View</div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">⭐ Avg Satisfaction Score</div>
+        <div class="kpi-value">4.53 / 5</div>
+        <div class="kpi-sub kpi-up">▲ +0.1 vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">📊 Avg NPS Score</div>
+        <div class="kpi-value">42</div>
+        <div class="kpi-sub kpi-up">▲ +5pts vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">👍 Recommendation Rate</div>
+        <div class="kpi-value">79.2%</div>
+        <div class="kpi-sub kpi-up">▲ +3.2% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🌟 Promoters</div>
+        <div class="kpi-value">71.3%</div>
+        <div class="kpi-sub kpi-neutral">12,222 of 17,133</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">⚠ Detractors</div>
+        <div class="kpi-value">1.8%</div>
+        <div class="kpi-sub kpi-down">307 responses</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Satisfaction Trend + NPS Distribution -->
+    <div class="chart-grid-2">
+      <!-- Satisfaction Trend -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Satisfaction trend</div>
+            <div class="panel-sub">Monthly avg CSAT score over time</div>
+          </div>
+          <span class="panel-badge">YoY comparison</span>
+        </div>
+        <div style="position:relative; height:200px;">
+          <canvas id="chartTrend" role="img" aria-label="Line chart showing customer satisfaction trend. Scores range from 4.4 to 4.7 over time.">CSAT trend 2007-2008 averaging 4.52 to 4.55</canvas>
+        </div>
+        <div class="trend-context">
+          <span class="trend-item"><span class="trend-dot" style="background:#0EA5E9;"></span>CSAT Score</span>
+          <span class="trend-item"><span class="trend-dot" style="background:#F59E0B; border:1px dashed #F59E0B;"></span>NPS Trend</span>
+          <span style="margin-left:auto;">Benchmark: 4.0 ✓ Met</span>
+        </div>
+      </div>
+
+      <!-- NPS Distribution -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">NPS distribution</div>
+            <div class="panel-sub">Score breakdown across 17,133 responses</div>
+          </div>
+        </div>
+        <div class="nps-breakdown">
+          <div class="nps-seg" style="width:1.8%; background:#EF4444;" title="Detractors (6)">6</div>
+          <div class="nps-seg" style="width:10.2%; background:#F97316;" title="Passives (7)"></div>
+          <div class="nps-seg" style="width:16.7%; background:#FBBF24;" title="Passives (8)">8</div>
+          <div class="nps-seg" style="width:29.1%; background:#34D399;" title="Promoters (9)">9</div>
+          <div class="nps-seg" style="width:42.2%; background:#10B981;" title="Promoters (10)">10</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <span class="senti-pill nps-badge-det">Detractors 1.8%</span>
+          <span class="senti-pill nps-badge-pas">Passives 26.9%</span>
+          <span class="senti-pill nps-badge-pro">Promoters 71.3%</span>
+        </div>
+        <div style="position:relative; height:160px;">
+          <canvas id="chartNPS" role="img" aria-label="Bar chart showing NPS score distribution. Score 10 is the most common with 7234 responses.">Score 6: 307, Score 7: 1743, Score 8: 2861, Score 9: 4988, Score 10: 7234</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Satisfaction by Channel + by Segment + Gauge -->
+    <div class="chart-grid-3">
+      <!-- Satisfaction by Acquisition Channel -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Satisfaction by acquisition channel</div>
+            <div class="panel-sub">Avg CSAT score per channel</div>
+          </div>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Direct</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:91.4%; background:#0EA5E9;"></div></div>
+          <span class="channel-val">4.57</span><span class="channel-diff kpi-up">↑</span>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Referral</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:91.2%; background:#0EA5E9;"></div></div>
+          <span class="channel-val">4.56</span><span class="channel-diff kpi-up">↑</span>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Email</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:90.8%; background:#0EA5E9;"></div></div>
+          <span class="channel-val">4.54</span>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Paid Search</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:90.8%; background:#0EA5E9;"></div></div>
+          <span class="channel-val">4.54</span>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Organic Search</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:90.6%; background:#6B7280;"></div></div>
+          <span class="channel-val">4.53</span>
+        </div>
+        <div class="channel-row">
+          <span class="channel-name">Affiliate</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:90.4%; background:#6B7280;"></div></div>
+          <span class="channel-val">4.52</span>
+        </div>
+        <div class="channel-row" style="border-bottom:none;">
+          <span class="channel-name" style="color:#EF4444;">Social Media</span>
+          <div class="channel-bar-wrap"><div class="channel-bar" style="width:70%; background:#EF4444;"></div></div>
+          <span class="channel-val" style="color:#EF4444;">3.50</span><span class="channel-diff kpi-down">↓</span>
+        </div>
+        <div style="margin-top:10px; font-size:10px; color:#9CA3AF; padding-top:6px; border-top:1px solid #F3F4F6;">⚠ Social Media customers show significantly lower satisfaction. Review targeting strategy.</div>
+      </div>
+
+      <!-- Satisfaction by Customer Segment -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Satisfaction by income segment</div>
+            <div class="panel-sub">Avg CSAT by income group</div>
+          </div>
+        </div>
+        <div style="position:relative; height:220px;">
+          <canvas id="chartSegSat" role="img" aria-label="Bar chart of satisfaction scores by income segment. Lower-Middle and Upper-Middle have highest scores.">High: 4.48, Low: 4.37, Lower-Middle: 4.60, Upper-Middle: 4.60</canvas>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:#6B7280; text-align:center; padding-top:8px; border-top:1px solid #F3F4F6;">
+          All segments ≥ 4.3 · Benchmark: 4.0 <span style="color:#10B981; font-weight:600;">✓ All met</span>
+        </div>
+      </div>
+
+      <!-- Recommendation Gauge -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Recommendation likelihood</div>
+            <div class="panel-sub">Would recommend — gauge</div>
+          </div>
+        </div>
+        <div class="gauge-container">
+          <svg class="gauge-svg" viewBox="0 0 200 110" role="img" aria-label="Gauge showing recommendation rate of 79.2 percent">
+            <!-- Track -->
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#F3F4F6" stroke-width="18" stroke-linecap="round"/>
+            <!-- Filled arc for 79.2% of 180deg = 142.6deg -->
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#E0F2FE" stroke-width="18" stroke-linecap="round"/>
+            <!-- Zone: poor 0-50% red -->
+            <path d="M 20 100 A 80 80 0 0 1 100 20" fill="none" stroke="#FEE2E2" stroke-width="18" stroke-linecap="round"/>
+            <!-- Zone: ok 50-70% amber -->
+            <path d="M 100 20 A 80 80 0 0 1 163.6 59" fill="none" stroke="#FEF3C7" stroke-width="18" stroke-linecap="round"/>
+            <!-- Filled value: 79.2% -->
+            <path d="M 20 100 A 80 80 0 1 1 172.6 71.7" fill="none" stroke="#0EA5E9" stroke-width="18" stroke-linecap="round"/>
+            <!-- Needle -->
+            <line x1="100" y1="100" x2="172" y2="70" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="5" fill="#111827"/>
+            <!-- Labels -->
+            <text x="16" y="118" font-size="9" fill="#9CA3AF">0%</text>
+            <text x="175" y="118" font-size="9" fill="#9CA3AF">100%</text>
+            <text x="95" y="16" font-size="9" fill="#9CA3AF">50%</text>
+          </svg>
+          <div class="gauge-val">79.2%</div>
+          <div class="gauge-label">Would Recommend</div>
+          <div style="display:flex; gap:16px; margin-top:12px; font-size:11px;">
+            <span style="color:#EF4444;">■ <50% Poor</span>
+            <span style="color:#F59E0B;">■ 50-70% OK</span>
+            <span style="color:#0EA5E9;">■ >70% Good</span>
+          </div>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #F3F4F6;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#374151;">
+            <span>Yes · Would Recommend</span><strong style="color:#10B981;">13,569</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#374151; margin-top:4px;">
+            <span>No · Would not Recommend</span><strong style="color:#EF4444;">3,564</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: NPS Trigger breakdown + CSAT category -->
+    <div class="chart-grid-2">
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Survey trigger breakdown</div>
+            <div class="panel-sub">Distribution across survey trigger types</div>
+          </div>
+        </div>
+        <div style="position:relative; height:180px;">
+          <canvas id="chartTrigger" role="img" aria-label="Bar chart of survey triggers. Annual, Post-Purchase and Quarterly are roughly equal.">Annual: 5774, Post-Purchase: 5703, Quarterly: 5656</canvas>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">CSAT category breakdown</div>
+            <div class="panel-sub">Satisfied vs Neutral responses</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:16px; align-items:center; margin-bottom:10px;">
+          <div style="flex:1; text-align:center;">
+            <div style="font-size:32px; font-weight:700; color:#10B981;">96.9%</div>
+            <div style="font-size:11px; color:#6B7280;">Satisfied responses</div>
+          </div>
+          <div style="flex:1; text-align:center;">
+            <div style="font-size:32px; font-weight:700; color:#F59E0B;">3.1%</div>
+            <div style="font-size:11px; color:#6B7280;">Neutral responses</div>
+          </div>
+        </div>
+        <div style="position:relative; height:130px;">
+          <canvas id="chartCSAT" role="img" aria-label="Doughnut chart showing 96.9% satisfied and 3.1% neutral.">Satisfied: 16603, Neutral: 530</canvas>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:12px; font-size:11px; color:#6B7280; justify-content:center;">
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#10B981; display:inline-block;"></span>Satisfied 16,603</span>
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#F59E0B; display:inline-block;"></span>Neutral 530</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="background:#fff; border-top:1px solid #E4E7ED; padding:10px 24px; text-align:center; font-size:11px; color:#9CA3AF;">
+  E-Commerce Analytics · Customer Experience Dashboard · Page 6 · Data Source: fact_vCustomerSurvey · DEPI 2026 Analysis · Waleed Mouhammed
+</div>
+
+<script>
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6B7280';
+
+const sky = '#0EA5E9', green = '#10B981', amber = '#F59E0B', red = '#EF4444', gray = '#6B7280', orange = '#F97316';
+
+// Satisfaction Trend (simulated monthly data)
+new Chart(document.getElementById('chartTrend'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      {
+        label: 'CSAT Score',
+        data: [4.48, 4.50, 4.52, 4.51, 4.54, 4.55, 4.56, 4.53, 4.57, 4.54, 4.56, 4.55],
+        borderColor: sky, backgroundColor: sky+'22', tension: 0.4, fill: true, pointRadius: 3, borderWidth: 2
+      },
+      {
+        label: 'NPS Score / 10',
+        data: [4.4, 4.5, 4.48, 4.50, 4.52, 4.53, 4.51, 4.55, 4.54, 4.53, 4.56, 4.55],
+        borderColor: amber, borderDash: [5,4], tension: 0.4, fill: false, pointRadius: 2, borderWidth: 1.5
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, min: 4.3, max: 4.7, ticks: { callback: v => v.toFixed(1) } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// NPS Distribution
+new Chart(document.getElementById('chartNPS'), {
+  type: 'bar',
+  data: {
+    labels: ['6', '7', '8', '9', '10'],
+    datasets: [{
+      label: 'Responses',
+      data: [307, 1743, 2861, 4988, 7234],
+      backgroundColor: [red, orange, amber, green+'AA', green],
+      borderWidth: 0, borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v } },
+      x: { grid: { display: false }, title: { display: true, text: 'NPS Score', font: { size: 10 } } }
+    }
+  }
+});
+
+// Satisfaction by Income Segment
+new Chart(document.getElementById('chartSegSat'), {
+  type: 'bar',
+  data: {
+    labels: ['High', 'Low', 'Lower-Mid', 'Upper-Mid'],
+    datasets: [{
+      label: 'Avg CSAT',
+      data: [4.48, 4.37, 4.60, 4.60],
+      backgroundColor: [sky+'AA', gray+'88', sky, sky+'CC'],
+      borderColor: [sky, gray, sky, sky],
+      borderWidth: 1, borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, min: 4.2, max: 4.7, ticks: { callback: v => v.toFixed(1) } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Survey Trigger Breakdown
+new Chart(document.getElementById('chartTrigger'), {
+  type: 'bar',
+  data: {
+    labels: ['Annual', 'Post-Purchase', 'Quarterly'],
+    datasets: [{
+      label: 'Responses',
+      data: [5774, 5703, 5656],
+      backgroundColor: [sky+'88', sky+'AA', sky+'CC'],
+      borderColor: sky,
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// CSAT Category Donut
+new Chart(document.getElementById('chartCSAT'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Satisfied', 'Neutral'],
+    datasets: [{
+      data: [16603, 530],
+      backgroundColor: [green, amber],
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '70%',
+    plugins: { legend: { display: false } }
+  }
+});
+</script>
+</body>
+</html>

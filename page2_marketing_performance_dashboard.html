@@ -1,0 +1,307 @@
+
+<h2 class="sr-only">Marketing Performance Dashboard — Egypt E-Commerce Analytics H1 2024. Key metrics: Total spend $4.1M, ROAS 4.2×, CPC $1.82, CPA $58, CTR 3.4%.</h2>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.dash-wrap { background: var(--color-background-tertiary); padding: 16px; min-height: 100vh; }
+.topbar { display: flex; align-items: center; justify-content: space-between; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 18px; margin-bottom: 14px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.logo-dot { width: 28px; height: 28px; background: #185FA5; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.logo-dot i { color: #fff; font-size: 16px; }
+.brand-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.brand-sub { font-size: 11px; color: var(--color-text-secondary); }
+.topbar-nav { display: flex; gap: 4px; }
+.nav-item { font-size: 12px; padding: 5px 12px; border-radius: var(--border-radius-md); color: var(--color-text-secondary); cursor: pointer; border: none; background: none; }
+.nav-item.active { background: #185FA5; color: #fff; font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.period-badge { font-size: 11px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 4px 10px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 5px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: #185FA5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #fff; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+.kpi-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+.kpi-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1.1; }
+.kpi-delta { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 3px; }
+.delta-up { color: #0F6E56; }
+.delta-down { color: #993C1D; }
+.kpi-bar { height: 3px; border-radius: 2px; margin-top: 10px; background: var(--color-background-secondary); }
+.kpi-bar-fill { height: 100%; border-radius: 2px; }
+
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.charts-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+.chart-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.chart-sub { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 14px; }
+.chart-area { position: relative; width: 100%; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11px; color: var(--color-text-secondary); }
+.leg-item { display: flex; align-items: center; gap: 4px; }
+.leg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+.section-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; padding: 0 2px; }
+
+.alerts-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+.alert-pill { border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 11px; display: flex; align-items: center; gap: 6px; border: 0.5px solid; }
+.alert-warn { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+.alert-good { background: #E1F5EE; border-color: #1D9E75; color: #04342C; }
+.alert-info { background: #E6F1FB; border-color: #185FA5; color: #042C53; }
+</style>
+
+<div class="dash-wrap">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-dot"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
+      <div>
+        <div class="brand-name">EComm Analytics</div>
+        <div class="brand-sub">Marketing Intelligence</div>
+      </div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-item">Overview</button>
+      <button class="nav-item active">Marketing</button>
+      <button class="nav-item">Customers</button>
+      <button class="nav-item">Operations</button>
+      <button class="nav-item">Products</button>
+    </div>
+    <div class="topbar-right">
+      <div class="period-badge"><i class="ti ti-calendar" aria-hidden="true" style="font-size:13px"></i>H1 2024 · CMO View</div>
+      <div class="avatar">WM</div>
+    </div>
+  </div>
+
+  <div class="alerts-row">
+    <div class="alert-good"><i class="ti ti-trending-up" aria-hidden="true"></i>ROAS 4.2× — above industry target of 4:1</div>
+    <div class="alert-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Email CTR down 0.8% — open rate softening</div>
+    <div class="alert-info"><i class="ti ti-flame" aria-hidden="true"></i>Ramadan Sale delivered 350% ROI · top campaign</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label"><i class="ti ti-coin" aria-hidden="true" style="font-size:13px;color:#185FA5"></i>Total marketing spend</div>
+      <div class="kpi-value">$4.1M</div>
+      <div class="kpi-delta delta-up"><i class="ti ti-arrow-up" aria-hidden="true" style="font-size:11px"></i>+18% vs last period</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:74%;background:#185FA5"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><i class="ti ti-multiplier-2x" aria-hidden="true" style="font-size:13px;color:#0F6E56"></i>ROAS</div>
+      <div class="kpi-value">4.2×</div>
+      <div class="kpi-delta delta-up"><i class="ti ti-arrow-up" aria-hidden="true" style="font-size:11px"></i>Above 4:1 target</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:84%;background:#0F6E56"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><i class="ti ti-click" aria-hidden="true" style="font-size:13px;color:#7F77DD"></i>CPC</div>
+      <div class="kpi-value">$1.82</div>
+      <div class="kpi-delta delta-up"><i class="ti ti-arrow-down" aria-hidden="true" style="font-size:11px"></i>-$0.14 vs benchmark</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:58%;background:#7F77DD"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><i class="ti ti-users" aria-hidden="true" style="font-size:13px;color:#D85A30"></i>CPA</div>
+      <div class="kpi-value">$58</div>
+      <div class="kpi-delta delta-up"><i class="ti ti-arrow-down" aria-hidden="true" style="font-size:11px"></i>-$6 vs last period</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%;background:#D85A30"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><i class="ti ti-percentage" aria-hidden="true" style="font-size:13px;color:#1D9E75"></i>CTR</div>
+      <div class="kpi-value">3.4%</div>
+      <div class="kpi-delta delta-up"><i class="ti ti-arrow-up" aria-hidden="true" style="font-size:11px"></i>+0.3pp vs last period</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:68%;background:#1D9E75"></div></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Marketing spend by channel</div>
+      <div class="chart-sub">Total allocated budget H1 2024</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>Social media 34%</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#7F77DD"></span>Search 28%</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#1D9E75"></span>Email 22%</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#D85A30"></span>Display 10%</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#888780"></span>Direct 6%</span>
+      </div>
+      <div class="chart-area" style="height:220px"><canvas id="spendBar" role="img" aria-label="Bar chart of marketing spend by channel. Social media leads at $1.39M, followed by Search $1.15M, Email $0.9M, Display $0.41M, Direct $0.25M.">Social: $1.39M, Search: $1.15M, Email: $0.9M, Display: $0.41M, Direct: $0.25M</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">ROAS by channel</div>
+      <div class="chart-sub">Revenue generated per $1 spent · 4.0× industry target</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#1D9E75"></span>At/above target</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#D85A30"></span>Below target</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#888780;opacity:.6;border:1px dashed #888"></span>Target 4.0×</span>
+      </div>
+      <div class="chart-area" style="height:220px"><canvas id="roasBar" role="img" aria-label="ROAS by channel. Search highest at 5.2×, Social 4.8×, Direct 4.1×, Email 3.9×, Display 3.2×. Target line at 4.0×.">Search 5.2×, Social 4.8×, Direct 4.1×, Email 3.9×, Display 3.2×.</canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Spend vs. revenue by campaign</div>
+      <div class="chart-sub">Bubble = orders volume · X = spend · Y = revenue generated</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>Ramadan Sale</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#1D9E75"></span>Year-End</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#7F77DD"></span>Flash Sale</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#D85A30"></span>Back to School</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#888780"></span>Summer Deals</span>
+      </div>
+      <div class="chart-area" style="height:240px"><canvas id="scatterPlot" role="img" aria-label="Scatter plot comparing marketing spend to revenue for 5 campaigns. Ramadan Sale and Year-End show highest revenue relative to spend.">Ramadan Sale: highest ROI. Year-End close behind. Flash Sale: mid-range. Summer Deals and Back to School: lower returns.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">CTR by channel</div>
+      <div class="chart-sub">Click-through rate % · benchmark 2.5–3.5%</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#7F77DD"></span>CTR %</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#D85A30;opacity:.5;border:1px dashed #D85A30"></span>Benchmark low 2.5%</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#1D9E75;opacity:.5;border:1px dashed #1D9E75"></span>Benchmark high 3.5%</span>
+      </div>
+      <div class="chart-area" style="height:240px"><canvas id="ctrBar" role="img" aria-label="CTR by channel. Search highest at 5.1%, Email 4.2%, Social 3.8%, Direct 2.9%, Display 1.6%.">Search 5.1%, Email 4.2%, Social 3.8%, Direct 2.9%, Display 1.6%</canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Monthly spend trend</div>
+      <div class="chart-sub">Total marketing spend Jan–Jun 2024 vs. H1 2023</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>2024</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#888780"></span>2023</span>
+      </div>
+      <div class="chart-area" style="height:200px"><canvas id="spendTrend" role="img" aria-label="Monthly spend trend Jan to Jun 2024 vs 2023. 2024 consistently higher, peaking in March during Ramadan Sale.">2024 peaks in March at ~$900K, 2023 was lower throughout.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly ROAS trend</div>
+      <div class="chart-sub">Return on ad spend Jan–Jun 2024 with 4:1 target line</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#1D9E75"></span>ROAS 2024</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#D85A30;opacity:.6;border:1px dashed #D85A30"></span>Target 4.0×</span>
+      </div>
+      <div class="chart-area" style="height:200px"><canvas id="roasTrend" role="img" aria-label="Monthly ROAS from Jan to Jun 2024. Peaks in March at 5.8× during Ramadan campaign. Dips in May to 3.6× before recovering in June.">Jan 4.1×, Feb 4.4×, Mar 5.8×, Apr 4.2×, May 3.6×, Jun 4.0×</canvas></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridC = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+const labelC = isDark ? '#999' : '#888';
+const textC = isDark ? '#e8e8e8' : '#222';
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+  scales: {
+    x: { grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 } } },
+    y: { grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 } } }
+  }
+};
+
+new Chart(document.getElementById('spendBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Social media','Search (SEO/SEM)','Email','Display','Direct'],
+    datasets: [{
+      data: [1390, 1148, 902, 410, 246],
+      backgroundColor: ['#185FA5','#7F77DD','#1D9E75','#D85A30','#888780'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: { ...baseOpts, scales: { x: { grid: { display: false }, ticks: { color: labelC, font: { size: 10 } } }, y: { grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => '$' + (v/1000).toFixed(0) + 'K' } } } }
+});
+
+new Chart(document.getElementById('roasBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Search','Social','Direct','Email','Display'],
+    datasets: [{
+      data: [5.2, 4.8, 4.1, 3.9, 3.2],
+      backgroundColor: ['#1D9E75','#1D9E75','#1D9E75','#D85A30','#D85A30'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { grid: { display: false }, ticks: { color: labelC, font: { size: 11 } } },
+      y: { min: 0, max: 7, grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => v + '×' } }
+    },
+    plugins: {
+      legend: { display: false },
+      annotation: {},
+      tooltip: { callbacks: { label: ctx => ' ROAS: ' + ctx.parsed.y.toFixed(1) + '×' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('scatterPlot'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label: 'Ramadan Sale', data: [{ x: 620, y: 2170, r: 18 }], backgroundColor: 'rgba(24,95,165,0.7)', borderColor: '#185FA5', pointStyle: 'circle' },
+      { label: 'Year-End', data: [{ x: 780, y: 2650, r: 22 }], backgroundColor: 'rgba(15,110,86,0.7)', borderColor: '#1D9E75', pointStyle: 'rectRot' },
+      { label: 'Flash Sale', data: [{ x: 310, y: 970, r: 12 }], backgroundColor: 'rgba(127,119,221,0.7)', borderColor: '#7F77DD', pointStyle: 'triangle' },
+      { label: 'Back to School', data: [{ x: 420, y: 1050, r: 14 }], backgroundColor: 'rgba(216,90,48,0.7)', borderColor: '#D85A30', pointStyle: 'star' },
+      { label: 'Summer Deals', data: [{ x: 415, y: 913, r: 13 }], backgroundColor: 'rgba(136,135,128,0.7)', borderColor: '#888780', pointStyle: 'cross' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.dataset.label}: spend $${ctx.parsed.x}K → rev $${ctx.parsed.y}K`
+    }}},
+    scales: {
+      x: { min: 100, max: 950, grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => '$' + v + 'K' }, title: { display: true, text: 'Marketing spend ($K)', color: labelC, font: { size: 11 } } },
+      y: { min: 400, max: 3200, grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => '$' + (v/1000).toFixed(1) + 'M' }, title: { display: true, text: 'Revenue generated', color: labelC, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('ctrBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Search','Email','Social','Direct','Display'],
+    datasets: [{
+      data: [5.1, 4.2, 3.8, 2.9, 1.6],
+      backgroundColor: ['#7F77DD','#7F77DD','#7F77DD','#7F77DD','#7F77DD'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { grid: { display: false }, ticks: { color: labelC, font: { size: 11 } } },
+      y: { min: 0, max: 7, grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => v + '%' } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' CTR: ' + ctx.parsed.y.toFixed(1) + '%' } },
+      annotation: {}
+    }
+  }
+});
+
+new Chart(document.getElementById('spendTrend'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets: [
+      { label: '2024', data: [580, 710, 890, 740, 620, 560], borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.08)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#185FA5', borderDash: [] },
+      { label: '2023', data: [440, 510, 620, 580, 490, 430], borderColor: '#888780', backgroundColor: 'transparent', tension: 0.35, pointRadius: 3, pointBackgroundColor: '#888780', borderDash: [5,4] }
+    ]
+  },
+  options: { ...baseOpts, scales: { x: { grid: { display: false }, ticks: { color: labelC, font: { size: 11 } } }, y: { grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => '$' + v + 'K' } } } }
+});
+
+new Chart(document.getElementById('roasTrend'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets: [
+      { label: 'ROAS', data: [4.1, 4.4, 5.8, 4.2, 3.6, 4.0], borderColor: '#1D9E75', backgroundColor: 'rgba(15,110,86,0.07)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#1D9E75', borderDash: [] },
+      { label: 'Target 4.0×', data: [4, 4, 4, 4, 4, 4], borderColor: '#D85A30', backgroundColor: 'transparent', tension: 0, pointRadius: 0, borderDash: [6,4], borderWidth: 1.5 }
+    ]
+  },
+  options: { ...baseOpts, scales: { x: { grid: { display: false }, ticks: { color: labelC, font: { size: 11 } } }, y: { min: 2, max: 7, grid: { color: gridC }, ticks: { color: labelC, font: { size: 11 }, callback: v => v + '×' } } } }
+});
+</script>

@@ -1,0 +1,206 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.db{background:var(--color-background-tertiary);min-height:100vh;padding:0}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;color:var(--color-text-primary)}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:#185FA5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:500}
+.nav{display:flex;gap:4px}
+.nav-item{font-size:13px;color:var(--color-text-secondary);padding:6px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:none;background:transparent}
+.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--color-text-secondary)}
+.page-badge{background:#E6F1FB;color:#185FA5;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.main{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.page-header{display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.slicers{display:flex;gap:8px;flex-wrap:wrap}
+.slicer{display:flex;align-items:center;gap:6px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:12px;color:var(--color-text-secondary);cursor:pointer}
+.slicer i{font-size:14px}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;position:relative;overflow:hidden}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);letter-spacing:.3px;text-transform:uppercase;margin-bottom:6px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.kpi-delta{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:3px}
+.up{color:#0F6E56}.down{color:#993C1D}
+.kpi-accent{position:absolute;top:0;right:0;width:3px;height:100%;border-radius:0 var(--border-radius-lg) var(--border-radius-lg) 0}
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.charts-row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.card-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:2px}
+.promo-table{width:100%;font-size:12px;border-collapse:collapse}
+.promo-table th{font-size:11px;color:var(--color-text-secondary);font-weight:500;text-align:left;padding:0 0 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.promo-table td{padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.promo-table tr:last-child td{border-bottom:none}
+.roi-bar{height:6px;border-radius:3px;background:#B5D4F4;margin-top:3px}
+.roi-fill{height:6px;border-radius:3px;background:#185FA5}
+.map-placeholder{background:var(--color-background-secondary);border-radius:var(--border-radius-md);height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--color-text-secondary);font-size:12px;border:0.5px dashed var(--color-border-secondary)}
+.map-dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.map-dot{display:flex;align-items:center;gap:4px;font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%}
+</style>
+
+<div class="db">
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo"><div class="logo-icon">EC</div>EComm Analytics</div>
+    <nav class="nav">
+      <button class="nav-item active"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Executive</button>
+      <button class="nav-item">Acquisition</button>
+      <button class="nav-item">Marketing</button>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <span class="page-badge">Page 0 — Executive Summary</span>
+    <i class="ti ti-calendar" aria-hidden="true"></i> 2024 Full Year
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Strategic Performance Overview</div>
+      <div class="page-sub">Revenue · Customers · Marketing · Satisfaction — powered by fact_vOnlineSales + fact_vMarketingSpend + fact_vCustomerSurvey</div>
+    </div>
+    <div class="slicers">
+      <div class="slicer"><i class="ti ti-calendar" aria-hidden="true"></i> Year <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-calendar" aria-hidden="true"></i> Quarter <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-speakerphone" aria-hidden="true"></i> Channel <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-tag" aria-hidden="true"></i> Category <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-val">$10.24B</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +7.7% vs LY</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#D85A30"></div>
+      <div class="kpi-label">Marketing Spend</div>
+      <div class="kpi-val">$2.44M</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +5.2% vs LY</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#1D9E75"></div>
+      <div class="kpi-label">Customers Acquired</div>
+      <div class="kpi-val">18,484</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +18.3% vs LY</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#534AB7"></div>
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-val">$74</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +4.2% vs LY</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#BA7517"></div>
+      <div class="kpi-label">ROAS</div>
+      <div class="kpi-val">4.2×</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> Above 4× target</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#0F6E56"></div>
+      <div class="kpi-label">Avg Satisfaction</div>
+      <div class="kpi-val">4.3 / 5</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> NPS +5pts</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#888780"></div>
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-val">1.24M</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +18.4% YoY</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">Revenue vs marketing spend — monthly trend</div>
+      <div class="card-sub">SalesAmount from fact_vOnlineSales · MonthlySpend from fact_vMarketingSpend · joined on DateKey</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#185FA5"></div>Revenue</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>Marketing spend</div>
+      </div>
+      <div style="position:relative;height:180px"><canvas id="revChart" role="img" aria-label="Line chart showing revenue and marketing spend trend by month">Revenue peaks in December; marketing spend stays relatively flat.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue by acquisition channel</div>
+      <div class="card-sub">fact_vOnlineSales joined via fact_vCustomerAcquisition → dim_vAcquisitionChannel</div>
+      <div style="position:relative;height:200px"><canvas id="chanChart" role="img" aria-label="Horizontal bar chart of revenue by acquisition channel">Organic Search leads, followed by Paid Search and Social Media.</canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row2">
+    <div class="card">
+      <div class="card-title">Customer acquisition by channel</div>
+      <div class="card-sub">fact_vCustomerAcquisition · dim_vAcquisitionChannel</div>
+      <div style="position:relative;height:170px"><canvas id="acqChart" role="img" aria-label="Bar chart of customer acquisition by channel">Social Media drives most new customer acquisition.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top 5 promotions by revenue</div>
+      <div class="card-sub">fact_vOnlineSales · dim_vPromotion · PromotionKey</div>
+      <table class="promo-table">
+        <thead><tr><th>Promotion</th><th>Revenue</th><th>ROI</th></tr></thead>
+        <tbody>
+          <tr><td>Year-End Sale</td><td>$1.82B</td><td><div style="font-size:11px;color:#0F6E56">340%</div><div class="roi-bar"><div class="roi-fill" style="width:85%"></div></div></td></tr>
+          <tr><td>Ramadan Sale</td><td>$1.54B</td><td><div style="font-size:11px;color:#0F6E56">350%</div><div class="roi-bar"><div class="roi-fill" style="width:88%"></div></div></td></tr>
+          <tr><td>Flash Sale</td><td>$980M</td><td><div style="font-size:11px;color:#0F6E56">313%</div><div class="roi-bar"><div class="roi-fill" style="width:78%"></div></div></td></tr>
+          <tr><td>Back to School</td><td>$820M</td><td><div style="font-size:11px;color:#185FA5">250%</div><div class="roi-bar"><div class="roi-fill" style="width:63%"></div></div></td></tr>
+          <tr><td>Summer Deals</td><td>$760M</td><td><div style="font-size:11px;color:#185FA5">220%</div><div class="roi-bar"><div class="roi-fill" style="width:55%"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Store geographic distribution</div>
+      <div class="card-sub">dim_vStore · StoreContinent · StoreCountry · revenue overlay</div>
+      <div class="map-placeholder">
+        <i class="ti ti-map-2" style="font-size:28px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+        <span>Geographic map — dim_vStore</span>
+        <span style="font-size:11px">StoreLatitude / StoreLongitude · bubble size = Revenue</span>
+        <div class="map-dots">
+          <div class="map-dot"><div class="dot" style="background:#185FA5"></div>N. America</div>
+          <div class="map-dot"><div class="dot" style="background:#D85A30"></div>Europe</div>
+          <div class="map-dot"><div class="dot" style="background:#1D9E75"></div>Asia</div>
+          <div class="map-dot"><div class="dot" style="background:#BA7517"></div>MENA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const rev = [780,720,810,850,830,900,940,870,920,980,1020,1420];
+const spend = [180,172,195,201,188,210,225,198,215,232,248,310];
+
+new Chart(document.getElementById('revChart'),{
+  type:'line',
+  data:{labels:months,datasets:[
+    {label:'Revenue ($M)',data:rev,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#185FA5',borderDash:[]},
+    {label:'Mktg Spend ($K)',data:spend,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.08)',tension:0.4,fill:false,pointRadius:3,pointBackgroundColor:'#D85A30',borderDash:[4,3]}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11},callback:v=>v>400?'$'+v+'M':'$'+v+'K'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+new Chart(document.getElementById('chanChart'),{
+  type:'bar',
+  data:{labels:['Organic\nSearch','Paid\nSearch','Social\nMedia','Email','Referral','Direct'],datasets:[{label:'Revenue ($M)',data:[2800,2400,1900,1400,900,740],backgroundColor:['#185FA5','#378ADD','#85B7EB','#B5D4F4','#85B7EB','#378ADD']}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,0.05)'}},y:{ticks:{font:{size:11}},grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('acqChart'),{
+  type:'bar',
+  data:{labels:['Social\nMedia','Paid\nSearch','Email','Organic\nSearch','Referral','Direct'],datasets:[{label:'Customers',data:[4200,3100,2800,2500,1900,1400],backgroundColor:'#1D9E75'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11},callback:v=>v>=1000?Math.round(v/1000)+'K':v},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+</script>

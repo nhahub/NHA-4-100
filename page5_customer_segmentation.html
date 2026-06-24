@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Segmentation Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F0F2F5; color: #1A1D23; min-height: 100vh; }
+
+  /* Top Nav */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #E4E7ED;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 32px; height: 32px; background: #4F46E5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .brand-name { font-size: 14px; font-weight: 600; color: #1A1D23; }
+  .brand-sub { font-size: 11px; color: #6B7280; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #6B7280; background: none; border: none; font-family: inherit; }
+  .nav-tab.active { background: #EEF2FF; color: #4F46E5; font-weight: 500; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .badge-date { font-size: 12px; color: #6B7280; background: #F3F4F6; padding: 4px 10px; border-radius: 20px; }
+  .avatar { width: 30px; height: 30px; background: #4F46E5; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+  /* Sidebar */
+  .layout { display: flex; height: calc(100vh - 56px); }
+  .sidebar {
+    width: 200px; background: #fff; border-right: 1px solid #E4E7ED;
+    padding: 20px 0; flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-section { padding: 6px 16px; margin-bottom: 4px; }
+  .sidebar-label { font-size: 10px; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .sidebar-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #6B7280; margin-bottom: 2px; }
+  .sidebar-item.active { background: #EEF2FF; color: #4F46E5; font-weight: 500; }
+  .sidebar-item:hover:not(.active) { background: #F9FAFB; }
+  .filter-group { padding: 6px 16px 12px; }
+  .filter-label { font-size: 11px; color: #9CA3AF; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .filter-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #374151; padding: 4px 0; cursor: pointer; }
+  .filter-toggle input[type=checkbox] { accent-color: #4F46E5; width: 13px; height: 13px; }
+  .segment-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Main content */
+  .main { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .page-header { margin-bottom: 18px; }
+  .page-title { font-size: 20px; font-weight: 600; color: #111827; }
+  .page-sub { font-size: 13px; color: #6B7280; margin-top: 2px; }
+
+  /* KPI Cards */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi-card {
+    background: #fff; border-radius: 10px; padding: 14px 16px;
+    border: 1px solid #E4E7ED;
+  }
+  .kpi-label { font-size: 11px; color: #6B7280; font-weight: 500; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.1; }
+  .kpi-sub { font-size: 11px; margin-top: 4px; }
+  .kpi-up { color: #10B981; }
+  .kpi-down { color: #EF4444; }
+  .kpi-neutral { color: #6B7280; }
+  .kpi-icon { font-size: 18px; margin-bottom: 6px; }
+
+  /* Chart panels */
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-panel {
+    background: #fff; border-radius: 10px; border: 1px solid #E4E7ED; padding: 16px;
+  }
+  .chart-panel.full { grid-column: 1 / -1; }
+  .panel-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .panel-title { font-size: 13px; font-weight: 600; color: #111827; }
+  .panel-sub { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+  .panel-badge { font-size: 10px; padding: 3px 8px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; font-weight: 500; }
+
+  /* Map placeholder */
+  .map-area {
+    background: #F8FAFF; border: 1px dashed #C7D2FE; border-radius: 8px;
+    height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    color: #818CF8; font-size: 13px; font-weight: 500;
+  }
+  .map-dot { width: 10px; height: 10px; border-radius: 50%; background: #4F46E5; display: inline-block; }
+
+  /* Segment table */
+  .seg-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .seg-table th { text-align: left; color: #9CA3AF; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; padding: 6px 8px; border-bottom: 1px solid #F3F4F6; }
+  .seg-table td { padding: 8px 8px; border-bottom: 1px solid #F9FAFB; color: #374151; }
+  .seg-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+  .pill-star { background: #FEF3C7; color: #92400E; }
+  .pill-grow { background: #D1FAE5; color: #065F46; }
+  .pill-hold { background: #E0E7FF; color: #3730A3; }
+  .pill-risk { background: #FEE2E2; color: #991B1B; }
+
+  /* Geographic distribution */
+  .geo-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .geo-item { flex: 1; min-width: 70px; }
+  .geo-label { font-size: 10px; color: #6B7280; margin-bottom: 4px; }
+  .geo-bar-wrap { background: #F3F4F6; border-radius: 4px; height: 6px; overflow: hidden; }
+  .geo-bar { height: 6px; border-radius: 4px; }
+  .geo-val { font-size: 11px; font-weight: 600; color: #111827; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">EC</div>
+    <div>
+      <div class="brand-name">EComm Analytics</div>
+      <div class="brand-sub">Executive Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab">Overview</button>
+    <button class="nav-tab">Revenue</button>
+    <button class="nav-tab active">Customers</button>
+    <button class="nav-tab">Operations</button>
+    <button class="nav-tab">Markets</button>
+  </div>
+  <div class="nav-right">
+    <span class="badge-date">📅 March 1, 2026</span>
+    <div class="avatar">WM</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="filter-group">
+      <div class="filter-label">Segment <span style="color:#4F46E5; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="segment-dot" style="background:#4F46E5"></span> All Segments</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="segment-dot" style="background:#10B981"></span> Champions</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="segment-dot" style="background:#3B82F6"></span> Loyal</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="segment-dot" style="background:#F59E0B"></span> At-Risk</label>
+      <label class="filter-toggle"><input type="checkbox" checked> <span class="segment-dot" style="background:#6B7280"></span> New / Dormant</label>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">Income Group <span style="color:#4F46E5; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> High</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Upper-Middle</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Lower-Middle</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Low</label>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">Age Group <span style="color:#4F46E5; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> 26–35</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 36–45</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 46–55</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 56–65</label>
+      <label class="filter-toggle"><input type="checkbox" checked> 65+</label>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label" style="margin-top:8px;">Region <span style="color:#4F46E5; cursor:pointer; font-weight:500; text-transform:none; letter-spacing:0;">↑</span></div>
+      <label class="filter-toggle"><input type="checkbox" checked> North America</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Europe</label>
+      <label class="filter-toggle"><input type="checkbox" checked> Asia</label>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">Customer Segmentation</div>
+      <div class="page-sub">Who are our customers? · RFM-based segmentation · 18,869 profiles · YTD 2025</div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">👥 Total Customers</div>
+        <div class="kpi-value">18,869</div>
+        <div class="kpi-sub kpi-up">▲ 12.4% vs last year</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">💰 Avg Customer Value</div>
+        <div class="kpi-value">$368</div>
+        <div class="kpi-sub kpi-up">▲ +12% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">📊 Avg Yearly Income</div>
+        <div class="kpi-value">$260K</div>
+        <div class="kpi-sub kpi-neutral">Across all segments</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🎂 Avg Customer Age</div>
+        <div class="kpi-value">47.4</div>
+        <div class="kpi-sub kpi-neutral">Peak cohort: 36–45</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🔁 Repeat Purchase</div>
+        <div class="kpi-value">28%</div>
+        <div class="kpi-sub kpi-up">▲ +3.2% vs last period</div>
+      </div>
+    </div>
+
+    <!-- Row 1: 3 bar charts -->
+    <div class="chart-grid-3">
+      <!-- Customers by Age Group -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Customers by age group</div>
+            <div class="panel-sub">Count of unique customers</div>
+          </div>
+          <span class="panel-badge">18,869 total</span>
+        </div>
+        <div style="position:relative; height:180px;">
+          <canvas id="chartAge" role="img" aria-label="Bar chart of customers by age group. 36-45 is the largest group with 6,230 customers.">36-45: 6230, 46-55: 5156, 56-65: 2927, 26-35: 2779, 65+: 1777</canvas>
+        </div>
+      </div>
+
+      <!-- Revenue by Gender -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Revenue by gender</div>
+            <div class="panel-sub">Known gender attribution</div>
+          </div>
+        </div>
+        <div style="position:relative; height:180px;">
+          <canvas id="chartGender" role="img" aria-label="Bar chart of revenue by gender. Male and Female are nearly equal.">Female: $339M, Male: $347M</canvas>
+        </div>
+      </div>
+
+      <!-- Revenue by Income Level -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Revenue by income level</div>
+            <div class="panel-sub">Sales amount by income group</div>
+          </div>
+        </div>
+        <div style="position:relative; height:180px;">
+          <canvas id="chartIncome" role="img" aria-label="Bar chart of revenue by income group. High income group dominates.">High: $2.1B, Lower-Middle: $238M, Upper-Middle: $211M, Low: $161M</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Revenue by Age + CLV by Segment -->
+    <div class="chart-grid-2">
+      <!-- Revenue by Age Group -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Revenue by age group</div>
+            <div class="panel-sub">Total sales amount per cohort</div>
+          </div>
+          <span class="panel-badge">YTD</span>
+        </div>
+        <div style="position:relative; height:200px;">
+          <canvas id="chartRevenueAge" role="img" aria-label="Horizontal bar chart showing revenue by age group. 65+ contributes the most.">65+: $2.08B, 36-45: $224M, 46-55: $196M, 56-65: $121M, 26-35: $95M</canvas>
+        </div>
+      </div>
+
+      <!-- CLV by Segment -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Customer lifetime value by segment</div>
+            <div class="panel-sub">RFM-based CLV estimates</div>
+          </div>
+        </div>
+        <div style="position:relative; height:200px;">
+          <canvas id="chartCLV" role="img" aria-label="Bar chart of CLV by customer segment. Champions have the highest value.">Champions: $850, Loyal: $520, At-Risk: $310, New: $145, Dormant: $60</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Geographic + Segment Summary -->
+    <div class="chart-grid-2">
+      <!-- Geographic Distribution -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Geographic distribution</div>
+            <div class="panel-sub">Customer base by continent · 18,869 profiles</div>
+          </div>
+        </div>
+        <div class="map-area" style="height:160px;">
+          <svg width="420" height="120" viewBox="0 0 420 120" style="opacity:0.7">
+            <!-- Simplified world outline suggestion -->
+            <ellipse cx="210" cy="60" rx="200" ry="55" fill="none" stroke="#C7D2FE" stroke-width="1.5"/>
+            <!-- NA -->
+            <ellipse cx="90" cy="55" rx="55" ry="35" fill="#EEF2FF" stroke="#818CF8" stroke-width="1"/>
+            <text x="90" y="50" text-anchor="middle" font-size="9" fill="#4F46E5" font-weight="600">N. America</text>
+            <text x="90" y="62" text-anchor="middle" font-size="11" fill="#312E81" font-weight="700">51.2%</text>
+            <!-- Europe -->
+            <ellipse cx="205" cy="45" rx="38" ry="28" fill="#F0FDF4" stroke="#34D399" stroke-width="1"/>
+            <text x="205" y="40" text-anchor="middle" font-size="9" fill="#065F46" font-weight="600">Europe</text>
+            <text x="205" y="53" text-anchor="middle" font-size="11" fill="#064E3B" font-weight="700">29.4%</text>
+            <!-- Asia -->
+            <ellipse cx="320" cy="60" rx="65" ry="35" fill="#FFF7ED" stroke="#FB923C" stroke-width="1"/>
+            <text x="320" y="55" text-anchor="middle" font-size="9" fill="#92400E" font-weight="600">Asia</text>
+            <text x="320" y="67" text-anchor="middle" font-size="11" fill="#78350F" font-weight="700">19.4%</text>
+          </svg>
+          <div style="font-size:11px; color:#818CF8;">Power BI map visual will render here</div>
+        </div>
+        <div class="geo-row" style="margin-top:14px;">
+          <div class="geo-item">
+            <div class="geo-label">N. America</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:51.2%; background:#4F46E5;"></div></div>
+            <div class="geo-val">9,665</div>
+          </div>
+          <div class="geo-item">
+            <div class="geo-label">Europe</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:29.4%; background:#10B981;"></div></div>
+            <div class="geo-val">5,546</div>
+          </div>
+          <div class="geo-item">
+            <div class="geo-label">Asia</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:19.4%; background:#F59E0B;"></div></div>
+            <div class="geo-val">3,658</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segment Summary Table -->
+      <div class="chart-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Segment summary</div>
+            <div class="panel-sub">RFM classification · all customers</div>
+          </div>
+        </div>
+        <table class="seg-table">
+          <thead>
+            <tr>
+              <th>Segment</th>
+              <th>Customers</th>
+              <th>Share</th>
+              <th>Avg CLV</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="segment-dot" style="background:#4F46E5; margin-right:6px;"></span>Champions</td>
+              <td>2,264</td>
+              <td>12%</td>
+              <td>$850</td>
+              <td><span class="seg-pill pill-star">⭐ Star</span></td>
+            </tr>
+            <tr>
+              <td><span class="segment-dot" style="background:#10B981; margin-right:6px;"></span>Loyal</td>
+              <td>3,396</td>
+              <td>18%</td>
+              <td>$520</td>
+              <td><span class="seg-pill pill-grow">↗ Grow</span></td>
+            </tr>
+            <tr>
+              <td><span class="segment-dot" style="background:#F59E0B; margin-right:6px;"></span>At-Risk</td>
+              <td>4,151</td>
+              <td>22%</td>
+              <td>$310</td>
+              <td><span class="seg-pill pill-risk">⚠ Risk</span></td>
+            </tr>
+            <tr>
+              <td><span class="segment-dot" style="background:#3B82F6; margin-right:6px;"></span>New</td>
+              <td>5,283</td>
+              <td>28%</td>
+              <td>$145</td>
+              <td><span class="seg-pill pill-hold">● New</span></td>
+            </tr>
+            <tr>
+              <td><span class="segment-dot" style="background:#9CA3AF; margin-right:6px;"></span>Dormant</td>
+              <td>3,775</td>
+              <td>20%</td>
+              <td>$60</td>
+              <td><span class="seg-pill" style="background:#F3F4F6; color:#6B7280;">◎ Hold</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #F3F4F6; display:flex; gap:16px; font-size:11px; color:#6B7280;">
+          <span>CLV:CAC Ratio <strong style="color:#4F46E5;">3.4×</strong></span>
+          <span>Single-purchase risk <strong style="color:#EF4444;">42%</strong></span>
+          <span>Champions (8+ orders) <strong style="color:#10B981;">6%</strong></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="background:#fff; border-top:1px solid #E4E7ED; padding:10px 24px; text-align:center; font-size:11px; color:#9CA3AF;">
+  E-Commerce Analytics · Customer Segmentation · Page 5 · Data Source: DEPI 2026 Analysis · Waleed Mouhammed
+</div>
+
+<script>
+const purple = '#4F46E5', green = '#10B981', amber = '#F59E0B', blue = '#3B82F6', gray = '#6B7280', coral = '#F87171', teal='#14B8A6';
+
+// Chart defaults
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6B7280';
+
+// Customers by Age Group
+new Chart(document.getElementById('chartAge'), {
+  type: 'bar',
+  data: {
+    labels: ['26–35', '36–45', '46–55', '56–65', '65+'],
+    datasets: [{
+      label: 'Customers',
+      data: [2779, 6230, 5156, 2927, 1777],
+      backgroundColor: [purple+'33', purple+'66', purple+'AA', purple+'CC', purple],
+      borderColor: [purple+'55', purple+'88', purple+'CC', purple+'EE', purple],
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => v >= 1000 ? (v/1000)+'K' : v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Revenue by Gender
+new Chart(document.getElementById('chartGender'), {
+  type: 'bar',
+  data: {
+    labels: ['Female', 'Male'],
+    datasets: [{
+      label: 'Revenue ($M)',
+      data: [339, 347],
+      backgroundColor: ['#EC4899AA', purple+'AA'],
+      borderColor: ['#EC4899', purple],
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => '$'+v+'M' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Revenue by Income Level
+new Chart(document.getElementById('chartIncome'), {
+  type: 'bar',
+  data: {
+    labels: ['High', 'Lower-Mid', 'Upper-Mid', 'Low'],
+    datasets: [{
+      label: 'Revenue',
+      data: [2109, 238, 211, 161],
+      backgroundColor: [purple, green+'AA', teal+'AA', gray+'AA'],
+      borderColor: [purple, green, teal, gray],
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => '$'+v+'M' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Revenue by Age Group (horizontal)
+new Chart(document.getElementById('chartRevenueAge'), {
+  type: 'bar',
+  data: {
+    labels: ['26–35', '36–45', '46–55', '56–65', '65+'],
+    datasets: [{
+      label: 'Revenue ($M)',
+      data: [95, 224, 196, 121, 2083],
+      backgroundColor: [purple+'33', purple+'55', purple+'88', purple+'BB', purple],
+      borderColor: purple,
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#F3F4F6' }, ticks: { callback: v => v >= 1000 ? '$'+(v/1000).toFixed(1)+'B' : '$'+v+'M' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// CLV by Segment
+new Chart(document.getElementById('chartCLV'), {
+  type: 'bar',
+  data: {
+    labels: ['Champions', 'Loyal', 'At-Risk', 'New', 'Dormant'],
+    datasets: [{
+      label: 'CLV ($)',
+      data: [850, 520, 310, 145, 60],
+      backgroundColor: [purple, green, amber, blue, gray+'88'],
+      borderColor: [purple, green, amber, blue, gray],
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => '$'+v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>

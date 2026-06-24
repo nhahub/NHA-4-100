@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promotion Effectiveness Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F0F2F5; color: #1A1A2E; min-height: 100vh; }
+
+  .topbar { background: #1A1A2E; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; font-weight: 600; }
+  .topbar-logo-icon { width: 28px; height: 28px; background: #1E8449; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
+  .topbar-nav { display: flex; gap: 4px; }
+  .topbar-nav a { color: rgba(255,255,255,0.55); font-size: 13px; padding: 6px 14px; border-radius: 6px; text-decoration: none; transition: all 0.15s; }
+  .topbar-nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .topbar-nav a.active { background: rgba(30,132,73,0.35); color: #A9DFBF; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,0.6); font-size: 12px; }
+  .badge-date { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; font-size: 12px; color: rgba(255,255,255,0.7); }
+
+  .layout { display: flex; height: calc(100vh - 52px); overflow: hidden; }
+
+  .sidebar { width: 200px; flex-shrink: 0; background: #fff; border-right: 1px solid #E5E8EF; padding: 20px 16px; overflow-y: auto; }
+  .sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #9AA0AC; text-transform: uppercase; margin-bottom: 10px; padding-left: 4px; }
+  .sidebar-section { margin-bottom: 24px; }
+  .filter-chip-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .filter-chip { font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; color: #555; transition: all 0.12s; border-left: 3px solid transparent; }
+  .filter-chip:hover { background: #EAFAF1; color: #1E8449; }
+  .filter-chip.active { background: #D5F5E3; color: #1E8449; border-left-color: #1E8449; font-weight: 600; }
+
+  .main { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+  .page-header { margin-bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .page-title { font-size: 22px; font-weight: 700; color: #1A1A2E; }
+  .page-subtitle { font-size: 13px; color: #7A8099; margin-top: 3px; }
+  .period-toggle { display: flex; background: #ECEEF4; border-radius: 8px; padding: 3px; gap: 2px; }
+  .period-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: transparent; color: #7A8099; cursor: pointer; font-weight: 500; }
+  .period-btn.active { background: #fff; color: #1A1A2E; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi-card { background: #fff; border-radius: 12px; padding: 16px 18px; border: 1px solid #E8EBF2; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.p1::before { background: #1E8449; }
+  .kpi-card.p2::before { background: #2E86DE; }
+  .kpi-card.p3::before { background: #E67E22; }
+  .kpi-card.p4::before { background: #8E44AD; }
+  .kpi-label { font-size: 11px; color: #9AA0AC; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: #1A1A2E; line-height: 1.1; margin-bottom: 6px; }
+  .kpi-delta { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .kpi-delta.up { color: #1E8449; }
+  .kpi-delta.neutral { color: #E67E22; }
+  .kpi-delta.up::before { content: '▲'; font-size: 9px; }
+  .kpi-spark { height: 36px; margin-top: 8px; }
+
+  .chart-card { background: #fff; border-radius: 12px; padding: 18px 20px; border: 1px solid #E8EBF2; }
+  .chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .chart-title { font-size: 13px; font-weight: 700; color: #1A1A2E; }
+  .chart-sub { font-size: 11px; color: #9AA0AC; margin-top: 2px; }
+  .chart-tag { font-size: 10px; background: #D5F5E3; color: #1E8449; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+
+  .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .row-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  /* Best Promotions Table */
+  .promo-table { width: 100%; border-collapse: collapse; }
+  .promo-table th { font-size: 10px; color: #9AA0AC; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 8px; text-align: left; border-bottom: 1px solid #F0F2F5; }
+  .promo-table td { font-size: 12px; padding: 8px 8px; color: #3A3D4D; border-bottom: 1px solid #F7F8FA; vertical-align: middle; }
+  .promo-table tr:last-child td { border-bottom: none; }
+  .roi-badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+  .roi-hot { background: #D5F5E3; color: #1E8449; }
+  .roi-warm { background: #FEF9E7; color: #B7950B; }
+  .roi-cold { background: #EBF5FB; color: #1A5276; }
+  .status-pill { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .status-active { background: #1E8449; }
+  .status-expired { background: #9AA0AC; }
+  .type-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .type-seasonal { background: #FEF0F5; color: #922B21; }
+  .type-flash { background: #EBF5FB; color: #1A5276; }
+  .type-loyalty { background: #F4ECF7; color: #6C3483; }
+  .type-nodiscount { background: #F0F2F5; color: #7A8099; }
+  .dur-bar { display: flex; align-items: center; gap: 6px; }
+  .dur-bar-bg { width: 60px; height: 6px; background: #F0F2F5; border-radius: 3px; }
+  .dur-bar-fill { height: 100%; border-radius: 3px; background: #8E44AD; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-icon">EC</div>
+    E-Commerce Analytics
+  </div>
+  <nav class="topbar-nav">
+    <a href="#">Overview</a>
+    <a href="#">Revenue</a>
+    <a href="#">Customers</a>
+    <a href="#" class="active">Promotions</a>
+    <a href="#">Marketing</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="badge-date">FY 2024 · H1</span>
+    <span style="background:rgba(255,255,255,0.12);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#A9DFBF;">WM</span>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Promo Type</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All Types</div>
+        <div class="filter-chip">Seasonal Discount</div>
+        <div class="filter-chip">Flash Sale</div>
+        <div class="filter-chip">Loyalty Reward</div>
+        <div class="filter-chip">Bundle Deal</div>
+        <div class="filter-chip">No Discount</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Status</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Active</div>
+        <div class="filter-chip">Expired</div>
+        <div class="filter-chip">Upcoming</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Discount Tier</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All Tiers</div>
+        <div class="filter-chip">High (20%+)</div>
+        <div class="filter-chip">Medium (10–20%)</div>
+        <div class="filter-chip">Low (&lt;10%)</div>
+        <div class="filter-chip">No Discount</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Category</div>
+      <div class="filter-chip-wrap">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Hobby &amp; Leisure</div>
+        <div class="filter-chip">Fashion &amp; Apparel</div>
+        <div class="filter-chip">Electronics</div>
+        <div class="filter-chip">Beauty</div>
+        <div class="filter-chip">Home &amp; Garden</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Promotion Effectiveness Dashboard</div>
+        <div class="page-subtitle">Which promotions actually work? — Marketing Manager view</div>
+      </div>
+      <div class="period-toggle">
+        <button class="period-btn">QTD</button>
+        <button class="period-btn active">YTD</button>
+        <button class="period-btn">LY</button>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi-card p1">
+        <div class="kpi-label">Total Promotions</div>
+        <div class="kpi-value">27</div>
+        <div class="kpi-delta up">Active: 8 · Expired: 19</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,30 25,26 50,20 75,16 100,12 120,8" fill="none" stroke="#1E8449" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,30 25,26 50,20 75,16 100,12 120,8 120,36" fill="#1E8449" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card p2">
+        <div class="kpi-label">Avg Discount %</div>
+        <div class="kpi-value">12.4%</div>
+        <div class="kpi-delta neutral">Range 5% – 30%</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,18 25,16 50,20 75,14 100,18 120,12" fill="none" stroke="#2E86DE" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,18 25,16 50,20 75,14 100,18 120,12 120,36" fill="#2E86DE" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card p3">
+        <div class="kpi-label">Revenue from Promos</div>
+        <div class="kpi-value">$7.28B</div>
+        <div class="kpi-delta up">+18.3% vs 2023</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,28 25,24 50,20 75,16 100,12 120,8" fill="none" stroke="#E67E22" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,28 25,24 50,20 75,16 100,12 120,8 120,36" fill="#E67E22" opacity="0.1"/>
+        </svg>
+      </div>
+      <div class="kpi-card p4">
+        <div class="kpi-label">Promo Conversion Rate</div>
+        <div class="kpi-value">3.8%</div>
+        <div class="kpi-delta up">+1.4pp vs Non-promo</div>
+        <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+          <polyline points="0,28 25,22 50,18 75,14 100,12 120,8" fill="none" stroke="#8E44AD" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="0,36 0,28 25,22 50,18 75,14 100,12 120,8 120,36" fill="#8E44AD" opacity="0.1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Revenue by Promotion (bar) + Promo Type Distribution (pie) -->
+    <div class="row-2col">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue by Promotion</div>
+            <div class="chart-sub">Ranked by net revenue generated · 2024</div>
+          </div>
+          <span class="chart-tag">Bar Chart</span>
+        </div>
+        <div style="position:relative;width:100%;height:240px;">
+          <canvas id="revenueByPromo" role="img" aria-label="Bar chart of revenue by promotion, Year-End at top with 2.18B">Year-End Sale generates most revenue at 2.18B, followed by Ramadan Sale at 1.79B.</canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Promotion Type Distribution</div>
+            <div class="chart-sub">% of total promotions by type</div>
+          </div>
+          <span class="chart-tag">Pie Chart</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="position:relative;width:160px;height:160px;flex-shrink:0;">
+            <canvas id="promoTypePie" role="img" aria-label="Pie chart of promotion types: Seasonal 37, Flash Sale 22, Loyalty 15, Bundle 19, No Discount 7">Seasonal discount is the most common type at 37%.</canvas>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:10px;height:10px;border-radius:2px;background:#1E8449;flex-shrink:0;"></div><span style="color:#555;">Seasonal Discount</span><span style="margin-left:auto;font-weight:600;color:#1A1A2E;">37%</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:10px;height:10px;border-radius:2px;background:#2E86DE;flex-shrink:0;"></div><span style="color:#555;">Bundle Deal</span><span style="margin-left:auto;font-weight:600;color:#1A1A2E;">19%</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:10px;height:10px;border-radius:2px;background:#E67E22;flex-shrink:0;"></div><span style="color:#555;">Flash Sale</span><span style="margin-left:auto;font-weight:600;color:#1A1A2E;">22%</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:10px;height:10px;border-radius:2px;background:#8E44AD;flex-shrink:0;"></div><span style="color:#555;">Loyalty Reward</span><span style="margin-left:auto;font-weight:600;color:#1A1A2E;">15%</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:10px;height:10px;border-radius:2px;background:#9AA0AC;flex-shrink:0;"></div><span style="color:#555;">No Discount</span><span style="margin-left:auto;font-weight:600;color:#1A1A2E;">7%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scatter: Discount % vs Revenue + Scatter: Duration vs Revenue -->
+    <div class="row-2col">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Discount % vs Revenue</div>
+            <div class="chart-sub">Does higher discount drive more revenue? Each dot = one promotion</div>
+          </div>
+          <span class="chart-tag">Scatter Plot</span>
+        </div>
+        <div style="position:relative;width:100%;height:220px;">
+          <canvas id="discountScatter" role="img" aria-label="Scatter plot showing discount percent on x-axis vs revenue on y-axis for each promotion">Higher discounts tend to correlate with higher revenue up to about 25% discount.</canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Promotion Duration vs Revenue</div>
+            <div class="chart-sub">Does longer duration yield more revenue?</div>
+          </div>
+          <span class="chart-tag">Scatter Plot</span>
+        </div>
+        <div style="position:relative;width:100%;height:220px;">
+          <canvas id="durationScatter" role="img" aria-label="Scatter plot of promotion duration in days vs revenue generated">Moderate duration promotions of 30 to 90 days tend to generate the highest revenue.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Best Performing Promotions Table -->
+    <div class="chart-card" style="margin-bottom:14px;">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Best Performing Promotions</div>
+          <div class="chart-sub">Ranked by ROI · Full promotion details</div>
+        </div>
+        <span class="chart-tag">Table</span>
+      </div>
+      <table class="promo-table">
+        <thead>
+          <tr>
+            <th>Promotion</th>
+            <th>Type</th>
+            <th>Discount</th>
+            <th>Duration</th>
+            <th>Revenue</th>
+            <th>Orders</th>
+            <th>Customers</th>
+            <th>ROI</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;">Year-End Sale</td>
+            <td><span class="type-tag type-seasonal">Seasonal</span></td>
+            <td>25%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:100%"></div></div><span style="font-size:11px;color:#6C3483;">90d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$2.18B</td>
+            <td>3,240</td>
+            <td>2,870</td>
+            <td><span class="roi-badge roi-hot">340% ROI</span></td>
+            <td><span class="status-pill status-expired"></span><span style="font-size:11px;color:#9AA0AC;">Expired</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Ramadan Sale</td>
+            <td><span class="type-tag type-seasonal">Seasonal</span></td>
+            <td>20%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:78%"></div></div><span style="font-size:11px;color:#6C3483;">70d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$1.79B</td>
+            <td>2,840</td>
+            <td>2,510</td>
+            <td><span class="roi-badge roi-hot">350% ROI</span></td>
+            <td><span class="status-pill status-expired"></span><span style="font-size:11px;color:#9AA0AC;">Expired</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Flash Sale</td>
+            <td><span class="type-tag type-flash">Flash</span></td>
+            <td>30%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:11%"></div></div><span style="font-size:11px;color:#6C3483;">10d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$1.40B</td>
+            <td>980</td>
+            <td>870</td>
+            <td><span class="roi-badge roi-hot">313% ROI</span></td>
+            <td><span class="status-pill status-expired"></span><span style="font-size:11px;color:#9AA0AC;">Expired</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Back to School</td>
+            <td><span class="type-tag type-seasonal">Seasonal</span></td>
+            <td>15%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:66%"></div></div><span style="font-size:11px;color:#6C3483;">60d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$1.11B</td>
+            <td>1,620</td>
+            <td>1,430</td>
+            <td><span class="roi-badge roi-warm">250% ROI</span></td>
+            <td><span class="status-pill status-expired"></span><span style="font-size:11px;color:#9AA0AC;">Expired</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Summer Deals</td>
+            <td><span class="type-tag type-seasonal">Seasonal</span></td>
+            <td>10%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:89%"></div></div><span style="font-size:11px;color:#6C3483;">80d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$0.82B</td>
+            <td>1,890</td>
+            <td>1,650</td>
+            <td><span class="roi-badge roi-warm">220% ROI</span></td>
+            <td><span class="status-pill status-expired"></span><span style="font-size:11px;color:#9AA0AC;">Expired</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">N. America Spring</td>
+            <td><span class="type-tag type-seasonal">Seasonal</span></td>
+            <td>5%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:33%"></div></div><span style="font-size:11px;color:#6C3483;">30d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$0.56B</td>
+            <td>1,120</td>
+            <td>980</td>
+            <td><span class="roi-badge roi-cold">180% ROI</span></td>
+            <td><span class="status-pill status-active"></span><span style="font-size:11px;color:#1E8449;">Active</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Loyalty Bonus</td>
+            <td><span class="type-tag type-loyalty">Loyalty</span></td>
+            <td>8%</td>
+            <td><div class="dur-bar"><div class="dur-bar-bg"><div class="dur-bar-fill" style="width:100%;background:#8E44AD"></div></div><span style="font-size:11px;color:#6C3483;">365d</span></div></td>
+            <td style="color:#1E8449;font-weight:700;">$0.46B</td>
+            <td>3,890</td>
+            <td>3,200</td>
+            <td><span class="roi-badge roi-cold">195% ROI</span></td>
+            <td><span class="status-pill status-active"></span><span style="font-size:11px;color:#1E8449;">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:#9AA0AC;padding:8px 0 4px;">
+      E-Commerce Analytics · Promotion Effectiveness Dashboard · Data Source: DEPI 2026 · Waleed Mouhammed
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+new Chart(document.getElementById('revenueByPromo'), {
+  type: 'bar',
+  data: {
+    labels: ['Year-End Sale','Ramadan Sale','Flash Sale','Back to School','Summer Deals','N.Am. Spring','Loyalty Bonus','No Discount'],
+    datasets: [{
+      label: 'Revenue ($B)',
+      data: [2.18, 1.79, 1.40, 1.11, 0.82, 0.56, 0.46, 0.39],
+      backgroundColor: ['#1E8449','#1E8449','#E67E22','#2E86DE','#2E86DE','#9AA0AC','#8E44AD','#9AA0AC'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => '$' + v + 'B' } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#555' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('promoTypePie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Seasonal Discount','Bundle Deal','Flash Sale','Loyalty Reward','No Discount'],
+    datasets: [{
+      data: [37, 19, 22, 15, 7],
+      backgroundColor: ['#1E8449','#2E86DE','#E67E22','#8E44AD','#9AA0AC'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: false, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false } }
+  }
+});
+
+const discountData = [
+  {x: 0, y: 0.39, label: 'No Discount'}, {x: 5, y: 0.56, label: 'N.Am. Spring'},
+  {x: 8, y: 0.46, label: 'Loyalty Bonus'}, {x: 10, y: 0.82, label: 'Summer Deals'},
+  {x: 12, y: 0.38, label: 'EU Autumn'}, {x: 15, y: 1.11, label: 'Back to School'},
+  {x: 18, y: 0.72, label: 'Asia Mid-Year'}, {x: 20, y: 1.79, label: 'Ramadan Sale'},
+  {x: 22, y: 0.95, label: 'Holiday Prep'}, {x: 25, y: 2.18, label: 'Year-End Sale'},
+  {x: 28, y: 1.20, label: 'Clearance'}, {x: 30, y: 1.40, label: 'Flash Sale'}
+];
+new Chart(document.getElementById('discountScatter'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Promotion',
+      data: discountData.map(d => ({x: d.x, y: d.y})),
+      backgroundColor: discountData.map(d => d.x >= 20 ? 'rgba(30,132,73,0.7)' : d.x >= 10 ? 'rgba(46,134,222,0.7)' : 'rgba(158,160,172,0.7)'),
+      pointRadius: 7, pointHoverRadius: 9
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        label: (ctx) => {
+          const d = discountData[ctx.dataIndex];
+          return `${d.label}: ${d.x}% off → $${d.y}B`;
+        }
+      }}
+    },
+    scales: {
+      x: { title: { display: true, text: 'Discount %', font: { size: 10 }, color: '#9AA0AC' }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => v + '%' }, min: -2, max: 34 },
+      y: { title: { display: true, text: 'Revenue ($B)', font: { size: 10 }, color: '#9AA0AC' }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => '$' + v + 'B' }, min: 0, max: 2.5 }
+    }
+  }
+});
+
+const durationData = [
+  {x: 10, y: 1.40, label: 'Flash Sale'}, {x: 30, y: 0.56, label: 'N.Am. Spring'},
+  {x: 60, y: 1.11, label: 'Back to School'}, {x: 70, y: 1.79, label: 'Ramadan Sale'},
+  {x: 80, y: 0.82, label: 'Summer Deals'}, {x: 90, y: 2.18, label: 'Year-End Sale'},
+  {x: 45, y: 0.72, label: 'Asia Mid-Year'}, {x: 25, y: 0.38, label: 'EU Autumn'},
+  {x: 365, y: 0.46, label: 'Loyalty Bonus'}, {x: 2921, y: 0.39, label: 'No Discount'}
+];
+new Chart(document.getElementById('durationScatter'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Promotion',
+      data: durationData.slice(0,8).map(d => ({x: d.x, y: d.y})),
+      backgroundColor: 'rgba(142,68,173,0.7)',
+      pointRadius: 7, pointHoverRadius: 9
+    }, {
+      label: 'Always-on',
+      data: [{x: 365, y: 0.46}],
+      backgroundColor: 'rgba(46,134,222,0.7)',
+      pointRadius: 7
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        label: (ctx) => {
+          const d = durationData[ctx.dataIndex] || {};
+          return `${d.label || ''}: ${d.x}d → $${d.y}B`;
+        }
+      }}
+    },
+    scales: {
+      x: { title: { display: true, text: 'Duration (days)', font: { size: 10 }, color: '#9AA0AC' }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC' }, min: 0, max: 400 },
+      y: { title: { display: true, text: 'Revenue ($B)', font: { size: 10 }, color: '#9AA0AC' }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#9AA0AC', callback: v => '$' + v + 'B' }, min: 0, max: 2.5 }
+    }
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.db{background:var(--color-background-tertiary);min-height:100vh}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;color:var(--color-text-primary)}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:500}
+.nav{display:flex;gap:4px;margin-left:16px}
+.nav-item{font-size:13px;color:var(--color-text-secondary);padding:6px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:none;background:transparent}
+.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.page-badge{background:#E1F5EE;color:#0F6E56;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.topbar-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--color-text-secondary)}
+.main{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.page-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.slicers{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.slicer{display:flex;align-items:center;gap:6px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:12px;color:var(--color-text-secondary)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;top:0;left:0;width:100%;height:3px;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);letter-spacing:.3px;text-transform:uppercase;margin-bottom:8px;margin-top:4px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.kpi-delta{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:3px}
+.up{color:#0F6E56}.nt{color:var(--color-text-secondary)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.card-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-sq{width:8px;height:8px;border-radius:2px}
+.funnel-wrap{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.funnel-step{display:flex;align-items:center;gap:10px}
+.funnel-label{font-size:12px;color:var(--color-text-secondary);width:110px;text-align:right;flex-shrink:0}
+.funnel-bar-wrap{flex:1;height:28px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;position:relative}
+.funnel-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:500;color:#fff;transition:width .4s}
+.funnel-pct{font-size:11px;color:var(--color-text-secondary);width:36px;text-align:right;flex-shrink:0}
+.organic-donut{display:flex;align-items:center;gap:20px}
+.do-legend{display:flex;flex-direction:column;gap:8px}
+.do-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-secondary)}
+.do-sq{width:10px;height:10px;border-radius:2px}
+</style>
+
+<div class="db">
+<div class="topbar">
+  <div style="display:flex;align-items:center">
+    <div class="logo"><div class="logo-icon">EC</div>EComm Analytics</div>
+    <nav class="nav">
+      <button class="nav-item">Executive</button>
+      <button class="nav-item active"><i class="ti ti-users" aria-hidden="true"></i> Acquisition</button>
+      <button class="nav-item">Marketing</button>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <span class="page-badge">Page 1 — Customer Acquisition</span>
+    <i class="ti ti-calendar" aria-hidden="true"></i> 2024 Full Year
+  </div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="page-title">Customer Acquisition Dashboard</div>
+    <div class="page-sub">Sources · Cost · Trend — fact_vCustomerAcquisition · fact_vMarketingSpend · dim_vAcquisitionChannel</div>
+    <div class="slicers">
+      <div class="slicer"><i class="ti ti-calendar" aria-hidden="true"></i> Year <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-calendar" aria-hidden="true"></i> Quarter <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-speakerphone" aria-hidden="true"></i> Channel <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+      <div class="slicer"><i class="ti ti-map-pin" aria-hidden="true"></i> Region <i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#1D9E75"></div>
+      <div class="kpi-label">Total Acquired</div>
+      <div class="kpi-val">18,484</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> +18.3% YoY</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#D85A30"></div>
+      <div class="kpi-label">Avg CAC</div>
+      <div class="kpi-val">$58</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-down" style="font-size:12px" aria-hidden="true"></i> −$6 vs last period</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#534AB7"></div>
+      <div class="kpi-label">Conversion Rate</div>
+      <div class="kpi-val">2.1%</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> Within 1.5–2.5% bench</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi-label">Acquisition Growth</div>
+      <div class="kpi-val">+18.3%</div>
+      <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:12px" aria-hidden="true"></i> Exceeds 10% target</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Customer acquisition trend — monthly</div>
+      <div class="card-sub">AcquisitionMonth from fact_vCustomerAcquisition · COUNT(CustomerKey) · YoY comparison</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-sq" style="background:#1D9E75"></div>2024</div>
+        <div class="leg-item"><div class="leg-sq" style="background:#9FE1CB;"></div>2023</div>
+      </div>
+      <div style="position:relative;height:190px"><canvas id="trendChart" role="img" aria-label="Line chart of monthly customer acquisitions in 2023 and 2024">Acquisition is highest in Q4, with a Dec peak.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Organic vs paid split</div>
+      <div class="card-sub">IsOrganic from dim_vAcquisitionChannel · share of total customers acquired</div>
+      <div class="organic-donut" style="margin-top:8px">
+        <div style="position:relative;height:150px;width:150px;flex-shrink:0"><canvas id="donutChart" role="img" aria-label="Donut chart of organic vs paid customer acquisition">Paid channels account for 62%, organic 38%.</canvas></div>
+        <div class="do-legend">
+          <div class="do-item"><div class="do-sq" style="background:#1D9E75"></div>Organic — 38%<br><span style="font-size:11px;margin-left:18px;color:var(--color-text-secondary)">7,024 customers</span></div>
+          <div class="do-item"><div class="do-sq" style="background:#185FA5"></div>Paid — 62%<br><span style="font-size:11px;margin-left:18px;color:var(--color-text-secondary)">11,460 customers</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="card">
+      <div class="card-title">Customers acquired by channel</div>
+      <div class="card-sub">COUNT(CustomerKey) by ChannelName · fact_vCustomerAcquisition · dim_vAcquisitionChannel</div>
+      <div style="position:relative;height:200px"><canvas id="acqChanChart" role="img" aria-label="Bar chart of customers acquired per channel">Social Media and Paid Search are top acquisition channels.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">CAC by channel</div>
+      <div class="card-sub">MonthlySpend / NewCustomersAcquired from fact_vMarketingSpend · per ChannelName</div>
+      <div style="position:relative;height:200px"><canvas id="cacChart" role="img" aria-label="Horizontal bar chart of customer acquisition cost by channel">Electronics has highest CAC; Home and Hobby have lowest.</canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Acquisition funnel — conversion by stage</div>
+    <div class="card-sub">Derived from fact_vOnlineSales + fact_vCustomerAcquisition · Visits → Qualified Leads → Orders → Retained</div>
+    <div class="funnel-wrap" style="margin-top:8px">
+      <div class="funnel-step">
+        <div class="funnel-label">Visits</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:#185FA5">100%</div></div>
+        <div class="funnel-pct">100%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-label">Product views</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:72%;background:#378ADD">72%</div></div>
+        <div class="funnel-pct">72%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-label">Add to cart</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:38%;background:#85B7EB">38%</div></div>
+        <div class="funnel-pct">38%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-label">Checkout</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:18%;background:#1D9E75">18%</div></div>
+        <div class="funnel-pct">18%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-label">Retained (repeat)</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:5%;background:#0F6E56">5%</div></div>
+        <div class="funnel-pct">5%</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:months,datasets:[
+  {label:'2024',data:[1120,980,1250,1380,1290,1440,1560,1380,1490,1620,1710,2260],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#1D9E75'},
+  {label:'2023',data:[920,810,1050,1140,1060,1190,1280,1130,1240,1350,1420,1840],borderColor:'#9FE1CB',tension:0.4,fill:false,pointRadius:2,pointBackgroundColor:'#9FE1CB',borderDash:[4,3]}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11},callback:v=>v>=1000?Math.round(v/1000)+'K':v},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['Organic','Paid'],datasets:[{data:[38,62],backgroundColor:['#1D9E75','#185FA5'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}});
+
+new Chart(document.getElementById('acqChanChart'),{type:'bar',data:{labels:['Social\nMedia','Paid\nSearch','Email','Organic\nSearch','Referral','Direct','Display'],datasets:[{label:'Customers',data:[4200,3100,2800,2500,1900,1400,584],backgroundColor:'#1D9E75'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'K':v},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+new Chart(document.getElementById('cacChart'),{type:'bar',data:{labels:['Organic\nSearch','Direct','Email','Social\nMedia','Paid\nSearch','Referral','Display'],datasets:[{label:'CAC ($)',data:[2.5,8,18,31,32.5,38,45],backgroundColor:['#5DCAA5','#5DCAA5','#9FE1CB','#85B7EB','#378ADD','#185FA5','#0C447C']}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},callback:v=>'$'+v},grid:{color:'rgba(0,0,0,0.05)'}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+</script>
